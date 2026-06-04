@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoveGift.az — Admin Editor (Test)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0e0b12;
+    --panel:#16121d;
+    --panel-2:#1d1825;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --txt:#efe9f5;
+    --muted:#a79fb5;
+    --accent:#e0567f;
+    --accent-2:#b06be6;
+    --gold:#e7c887;
+    --radius:16px;
+    --shadow:0 20px 60px rgba(0,0,0,.45);
+    --grad:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#241a2e,transparent),var(--bg);
+    color:var(--txt);
+    overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font-family:inherit}
+
+  /* ---------- App layout ---------- */
+  .app{display:grid;grid-template-rows:60px 1fr;height:100vh}
+
+  /* Top bar */
+  .topbar{
+    display:flex;align-items:center;gap:16px;padding:0 18px;
+    border-bottom:1px solid var(--line);
+    background:rgba(20,16,28,.7);backdrop-filter:blur(14px);
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+  .logo .heart{
+    width:30px;height:30px;border-radius:9px;background:var(--grad);
+    display:grid;place-items:center;font-size:15px;box-shadow:0 6px 18px rgba(224,86,127,.4)
+  }
+  .logo span b{color:var(--accent)}
+  .logo small{display:block;font-size:10px;color:var(--muted);font-weight:600;letter-spacing:2px;margin-top:-2px}
+  .top-mid{display:flex;align-items:center;gap:8px;margin-left:14px}
+  .tpl-select{
+    display:flex;align-items:center;gap:8px;background:var(--panel-2);
+    border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:13px;color:var(--muted)
+  }
+  .tpl-select select{background:transparent;border:none;color:var(--txt);font-weight:600;font-size:13px;outline:none}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .seg button{padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .seg button.active{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(176,107,230,.35)}
+  .btn-ghost{padding:9px 14px;border:1px solid var(--line-2);border-radius:12px;font-size:13px;font-weight:600;color:var(--txt)}
+  .btn-ghost:hover{background:var(--panel-2)}
+  .btn-primary{
+    padding:9px 18px;border-radius:12px;font-size:13px;font-weight:700;color:#fff;
+    background:var(--grad);box-shadow:0 8px 22px rgba(224,86,127,.4)
+  }
+  .btn-primary:hover{filter:brightness(1.07)}
+
+  /* Body grid */
+  .body{display:grid;grid-template-columns:64px 1fr 340px;min-height:0}
+
+  /* Left rail (sections) */
+  .rail{
+    border-right:1px solid var(--line);background:rgba(22,18,29,.5);
+    display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;overflow-y:auto
+  }
+  .rail .ri{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:18px;color:var(--muted);
+    position:relative;transition:.15s
+  }
+  .rail .ri small{position:absolute;bottom:3px;font-size:8px;font-weight:700;letter-spacing:.3px}
+  .rail .ri:hover{background:var(--panel-2);color:var(--txt)}
+  .rail .ri.active{background:var(--grad);color:#fff}
+
+  /* Canvas */
+  .canvas-wrap{position:relative;overflow:auto;display:flex;justify-content:center;padding:34px 20px 80px}
+  .canvas-wrap::-webkit-scrollbar{width:10px}
+  .canvas-wrap::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:20px}
+  .device{
+    width:430px;min-height:760px;background:#100c16;border-radius:40px;
+    box-shadow:var(--shadow);border:8px solid #221b2c;overflow:hidden;position:relative;
+    transition:width .3s ease;
+  }
+  .device.desktop{width:920px;border-radius:20px;border-width:10px}
+  .scroll-hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+    font-size:11.5px;color:var(--muted);background:rgba(20,16,28,.85);
+    padding:7px 14px;border-radius:20px;border:1px solid var(--line);pointer-events:none}
+
+  /* ---------- The rendered love-site template ---------- */
+  .site{color:#fff;font-size:15px;line-height:1.6}
+  .site .editable{position:relative;cursor:pointer;transition:.15s;border-radius:8px}
+  .editing .editable:hover{outline:2px dashed rgba(224,86,127,.7);outline-offset:3px}
+  .editing .editable.sel{outline:2px solid var(--accent);outline-offset:3px}
+  .editing .editable::after{
+    content:attr(data-label);position:absolute;top:-9px;left:8px;font-size:9px;font-weight:700;
+    letter-spacing:.5px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:6px;
+    opacity:0;transform:translateY(4px);transition:.15s;pointer-events:none;white-space:nowrap;z-index:5;
+    font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .editing .editable:hover::after,.editing .editable.sel::after{opacity:1;transform:translateY(0)}
+
+  /* Hero */
+  .hero{height:560px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:30px 26px 40px;overflow:hidden}
+  .hero .bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.02)}
+  .hero .veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,5,12,.92) 8%,rgba(8,5,12,.25) 55%,rgba(8,5,12,.45))}
+  .hero .inner{position:relative;text-align:center}
+  .hero .eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:14px}
+  .hero .names{font-family:'Cormorant Garamond',serif;font-size:50px;line-height:1.05;font-weight:600}
+  .hero .names .amp{font-family:'Dancing Script',cursive;color:var(--accent);display:block;font-size:34px;margin:2px 0}
+  .hero .since{margin-top:16px;font-size:13px;color:#e9e2f0;letter-spacing:.5px}
+  .hero .since b{color:var(--gold)}
+
+  /* Day counter */
+  .counter{background:linear-gradient(135deg,#1a1320,#241726);padding:30px 22px;text-align:center}
+  .counter .lab{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .counter .row{display:flex;justify-content:center;gap:10px;margin-top:14px}
+  .counter .cell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px 6px;min-width:62px}
+  .counter .cell b{display:block;font-size:24px;font-family:'Cormorant Garamond',serif;color:var(--gold)}
+  .counter .cell span{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+
+  /* Letter */
+  .sec{padding:38px 26px}
+  .sec-title{font-family:'Cormorant Garamond',serif;font-size:30px;text-align:center;margin-bottom:6px}
+  .sec-sub{text-align:center;font-size:12px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:22px}
+  .letter{font-family:'Cormorant Garamond',serif;font-size:19px;line-height:1.8;font-style:italic;
+    text-align:center;color:#efe7f3}
+  .letter .sign{display:block;margin-top:18px;font-family:'Dancing Script',cursive;font-style:normal;font-size:26px;color:var(--accent)}
+
+  /* Gallery */
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gallery .ph{aspect-ratio:1;border-radius:14px;background-size:cover;background-position:center;
+    position:relative;overflow:hidden}
+  .gallery .ph:first-child{grid-column:1/-1;aspect-ratio:16/10}
+
+  /* Timeline */
+  .tl{position:relative;padding-left:26px}
+  .tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--grad)}
+  .tl .ev{position:relative;padding-bottom:22px}
+  .tl .ev::before{content:"";position:absolute;left:-23px;top:4px;width:12px;height:12px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 0 4px rgba(224,86,127,.18)}
+  .tl .ev .d{font-size:11px;color:var(--gold);letter-spacing:1px;font-weight:700}
+  .tl .ev h4{font-family:'Cormorant Garamond',serif;font-size:21px;margin:2px 0 3px}
+  .tl .ev p{font-size:13px;color:var(--muted);line-height:1.55}
+
+  /* Music bar */
+  .music{margin:0 26px 34px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+  .music .disc{width:46px;height:46px;border-radius:50%;background:var(--grad);display:grid;place-items:center;
+    font-size:20px;animation:spin 5s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .music .mi{flex:1}
+  .music .mi b{display:block;font-size:14px}
+  .music .mi span{font-size:11.5px;color:var(--muted)}
+  .music .bars{display:flex;gap:3px;align-items:flex-end;height:22px}
+  .music .bars i{width:3px;background:var(--accent);border-radius:3px;animation:eq 1s ease-in-out infinite}
+  .music .bars i:nth-child(2){animation-delay:.2s}
+  .music .bars i:nth-child(3){animation-delay:.4s}
+  .music .bars i:nth-child(4){animation-delay:.1s}
+  @keyframes eq{0%,100%{height:6px}50%{height:22px}}
+
+  .foot{text-align:center;padding:24px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+  .foot b{color:var(--accent)}
+
+  /* ---------- Right toolbar (properties) ---------- */
+  .props{border-left:1px solid var(--line);background:rgba(22,18,29,.6);display:flex;flex-direction:column;min-height:0}
+  .props-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .props-head .ic{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:16px}
+  .props-head h3{font-size:14px;font-weight:700}
+  .props-head p{font-size:11px;color:var(--muted)}
+  .props-body{padding:16px 18px;overflow-y:auto;flex:1}
+  .props-body::-webkit-scrollbar{width:8px}
+  .props-body::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:20px}
+
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--muted);
+    text-transform:uppercase;margin-bottom:7px}
+  .field input[type=text],.field input[type=date],.field textarea,.field select{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;color:var(--txt);font-size:13.5px;outline:none;transition:.15s
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);background:#221a2b}
+  .field textarea{resize:vertical;min-height:90px;line-height:1.5}
+  .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+
+  .img-pick{display:flex;gap:8px}
+  .img-prev{width:54px;height:54px;border-radius:10px;background-size:cover;background-position:center;
+    border:1px solid var(--line);flex-shrink:0;background-color:#241a2e}
+  .upload-btn{flex:1;border:1px dashed var(--line-2);border-radius:11px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);padding:8px}
+  .upload-btn:hover{border-color:var(--accent);color:var(--txt)}
+  .upload-btn span{font-size:10px;color:var(--muted);font-weight:500}
+
+  .swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .sw{width:30px;height:30px;border-radius:9px;cursor:pointer;border:2px solid transparent}
+  .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+
+  .list-item{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;position:relative}
+  .list-item .rm{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:7px;background:rgba(255,80,110,.15);
+    color:#ff768f;font-size:13px;display:grid;place-items:center}
+  .list-item .rm:hover{background:rgba(255,80,110,.3)}
+  .list-item input,.list-item textarea{width:100%;background:#16121d;border:1px solid var(--line);border-radius:8px;
+    padding:8px 9px;color:var(--txt);font-size:12.5px;outline:none;margin-bottom:6px}
+  .add-btn{width:100%;border:1px dashed var(--line-2);border-radius:11px;padding:10px;font-size:12.5px;
+    font-weight:600;color:var(--accent)}
+  .add-btn:hover{background:var(--panel-2)}
+
+  .empty{text-align:center;padding:40px 16px;color:var(--muted)}
+  .empty .big{font-size:40px;margin-bottom:12px;opacity:.6}
+  .empty p{font-size:13px;line-height:1.6}
+  .empty .tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:18px}
+  .empty .tags i{font-style:normal;font-size:11px;background:var(--panel-2);border:1px solid var(--line);
+    padding:5px 10px;border-radius:20px}
+
+  /* publish modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(6,4,9,.7);backdrop-filter:blur(6px);display:none;
+    place-items:center;z-index:50}
+  .modal-bg.show{display:grid}
+  .modal{width:420px;background:var(--panel);border:1px solid var(--line-2);border-radius:22px;padding:28px;text-align:center;box-shadow:var(--shadow)}
+  .modal .big{width:64px;height:64px;border-radius:18px;background:var(--grad);display:grid;place-items:center;
+    font-size:30px;margin:0 auto 16px;box-shadow:0 12px 30px rgba(224,86,127,.45)}
+  .modal h2{font-family:'Cormorant Garamond',serif;font-size:28px;margin-bottom:6px}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .modal .link{display:flex;align-items:center;gap:10px;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .modal .link span{font-size:13px;color:var(--accent);font-weight:600;flex:1;text-align:left;word-break:break-all}
+  .modal .qr{width:120px;height:120px;margin:0 auto 18px;background:#fff;border-radius:14px;padding:8px}
+  .modal .qr img{width:100%;height:100%}
+  .modal .close{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="heart">💗</div>
+      <div><span>Love<b>Gift</b>.az</span><small>STUDIO</small></div>
+    </div>
+    <div class="top-mid">
+      <div class="tpl-select">
+        Şablon:
+        <select id="tplSelect">
+          <option value="romantic">Romantik</option>
+          <option value="minimal">Minimal</option>
+          <option value="premium">Premium</option>
+          <option value="vintage">Vintage</option>
+          <option value="kdrama">K-Drama Style</option>
+          <option value="dark">Dark Elegant</option>
+        </select>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="seg" id="viewSeg">
+        <button data-v="mobile" class="active">📱 Mobil</button>
+        <button data-v="desktop">🖥 Masaüstü</button>
+      </div>
+      <div class="seg" id="modeSeg">
+        <button data-m="edit" class="active">✏️ Redaktə</button>
+        <button data-m="preview">👁 Önizləmə</button>
+      </div>
+      <button class="btn-ghost" id="saveBtn">💾 Yadda saxla</button>
+      <button class="btn-primary" id="publishBtn">🚀 Saytı yarat</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+    <!-- LEFT RAIL -->
+    <div class="rail" id="rail">
+      <div class="ri active" data-sec="hero" title="Üz qabığı">🏠<small>Əsas</small></div>
+      <div class="ri" data-sec="counter" title="Gün sayğacı">⏱<small>Sayğac</small></div>
+      <div class="ri" data-sec="letter" title="Sevgi məktubu">💌<small>Məktub</small></div>
+      <div class="ri" data-sec="gallery" title="Qalereya">🖼<small>Foto</small></div>
+      <div class="ri" data-sec="timeline" title="Xatirələr">📍<small>Tarix</small></div>
+      <div class="ri" data-sec="music" title="Musiqi">🎵<small>Musiqi</small></div>
+      <div class="ri" data-sec="settings" title="Tənzimləmə">⚙️<small>Tənzim</small></div>
+    </div>
+
+    <!-- CANVAS -->
+    <div class="canvas-wrap">
+      <div class="device" id="device">
+        <div class="site editing" id="site"><!-- rendered by JS --></div>
+      </div>
+    </div>
+
+    <!-- RIGHT PROPS PANEL -->
+    <aside class="props">
+      <div class="props-head">
+        <div class="ic" id="propIcon">✨</div>
+        <div>
+          <h3 id="propTitle">Başla</h3>
+          <p id="propDesc">Şablonda istənilən yerə kliklə</p>
+        </div>
+      </div>
+      <div class="props-body" id="propBody"><!-- rendered by JS --></div>
+    </aside>
+  </div>
+</div>
+
+<!-- PUBLISH MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="big">🎉</div>
+    <h2>Saytın hazırdır!</h2>
+    <p>Linki və ya QR kodu sevdiyin insana göndər</p>
+    <div class="link">
+      <span id="liveLink">lovegift.az/rauf-Rauf</span>
+      <button class="btn-ghost" onclick="copyLink()">Kopyala</button>
+    </div>
+    <div class="qr"><img id="qrImg" alt="QR" /></div>
+    <button class="btn-primary" style="width:100%" onclick="closeModal()">Bağla və göndər</button>
+    <div class="close" onclick="closeModal()">Redaktora qayıt</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   MOCK DATA — gələcəkdə bu obyekt backend-dən gəlib/gedəcək (JSON)
+   ============================================================ */
+const data = {
+  template: 'romantic',
+  accent: '#e0567f',
+  password: '',
+  hero: {
+    bg: 'https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?q=80&w=900&auto=format&fit=crop',
+    eyebrow: 'BİZİM HEKAYƏMİZ',
+    name1: 'Rauf',
+    name2: 'Rauf',
+    sinceDate: '2021-09-12'
+  },
+  letter: {
+    title: 'Sənə bir məktub',
+    sub: 'Ürəyimdən',
+    text: 'Səninlə keçən hər an, ən gözəl yuxudan da şirindir. Gülüşün günümü işıqlandırır, baxışların isə hər şeyi unutdurur. Səni sevirəm — dünən, bu gün və həmişə.',
+    sign: 'Sənin Raufun'
+  },
+  gallery: [
+    'https://images.unsplash.com/photo-1529634597503-139d3726fed5?q=80&w=600&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1494774157365-9e04c6720e47?q=80&w=600&auto=format&fit=crop'
+  ],
+  timeline: [
+    { date: '12 Sentyabr 2021', title: 'İlk tanışlıq', desc: 'Hər şeyin başladığı gün — bir baxış, min söz.' },
+    { date: '14 Fevral 2022', title: 'İlk Sevgililər günü', desc: 'Şəhəri gəzdik, ulduzları saydıq.' },
+    { date: '3 İyul 2023', title: 'İlk səyahət', desc: 'Birlikdə dənizi gördük, bu xatirə əbədidir.' }
+  ],
+  music: { title: 'Bizim mahnımız', artist: 'Ed Sheeran — Perfect', url: '' }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let mode = 'edit';
+let selected = null; // data-edit key
+
+const site = document.getElementById('site');
+const propBody = document.getElementById('propBody');
+const propTitle = document.getElementById('propTitle');
+const propDesc = document.getElementById('propDesc');
+const propIcon = document.getElementById('propIcon');
+
+const ACCENTS = ['#e0567f','#b06be6','#e7896b','#6b8de6','#5fbf8f','#e7c887','#ff6b9d','#222'];
+
+/* ---------- helpers ---------- */
+function daysSince(d){const a=new Date(d),b=new Date();return Math.max(0,Math.floor((b-a)/86400000));}
+function breakdown(d){let t=daysSince(d);const y=Math.floor(t/365);t-=y*365;const m=Math.floor(t/30);const day=t-m*30;return{y,m,day,total:daysSince(d)};}
+function fmtDate(d){const o={day:'numeric',month:'long',year:'numeric'};try{return new Date(d).toLocaleDateString('az-AZ',o);}catch(e){return d;}}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ============================================================
+   RENDER TEMPLATE (data -> HTML)
+   ============================================================ */
+function render(){
+  document.documentElement.style.setProperty('--accent', data.accent);
+  const bd = breakdown(data.hero.sinceDate);
+  const gal = data.gallery.map((src,i)=>`<div class="ph editable" data-edit="gallery" data-label="🖼 Foto qalereya" style="background-image:url('${src}')"></div>`).join('');
+  const tl = data.timeline.map(ev=>`
+    <div class="ev">
+      <div class="d">${esc(ev.date)}</div>
+      <h4>${esc(ev.title)}</h4>
+      <p>${esc(ev.desc)}</p>
+    </div>`).join('');
+
+  site.innerHTML = `
+    <div class="hero">
+      <div class="bg editable" data-edit="heroBg" data-label="🖼 Fon şəkli" style="background-image:url('${data.hero.bg}')"></div>
+      <div class="veil"></div>
+      <div class="inner">
+        <div class="eyebrow editable" data-edit="eyebrow" data-label="✍️ Üst yazı">${esc(data.hero.eyebrow)}</div>
+        <div class="names editable" data-edit="names" data-label="✍️ Adlar">
+          ${esc(data.hero.name1)}<span class="amp">&amp;</span>${esc(data.hero.name2)}
+        </div>
+        <div class="since editable" data-edit="since" data-label="📅 Tarix">Bizi birləşdirən gün: <b>${fmtDate(data.hero.sinceDate)}</b></div>
+      </div>
+    </div>
+
+    <div class="counter editable" data-edit="counterMeta" data-label="⏱ Sayğac (avtomatik)">
+      <div class="lab">Birlikdə keçən zaman</div>
+      <div class="row">
+        <div class="cell"><b>${bd.total}</b><span>Gün</span></div>
+        <div class="cell"><b>${bd.y}</b><span>İl</span></div>
+        <div class="cell"><b>${bd.m}</b><span>Ay</span></div>
+        <div class="cell"><b>${bd.day}</b><span>Gün</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-sub editable" data-edit="letterSub" data-label="✍️ Alt başlıq">${esc(data.letter.sub)}</div>
+      <div class="sec-title editable" data-edit="letterTitle" data-label="✍️ Başlıq">${esc(data.letter.title)}</div>
+      <p class="letter editable" data-edit="letterText" data-label="💌 Məktub mətni">
+        ${esc(data.letter.text)}
+        <span class="sign">${esc(data.letter.sign)}</span>
+      </p>
+    </div>
+
+    <div class="sec" style="padding-top:8px">
+      <div class="sec-title">Xatirələrimiz</div>
+      <div class="sec-sub">Anlar</div>
+      <div class="gallery editable" data-edit="gallery" data-label="🖼 Foto qalereya">${gal}</div>
+    </div>
+
+    <div class="sec" style="padding-top:8px">
+      <div class="sec-title">Yol xəritəmiz</div>
+      <div class="sec-sub">Taymlayn</div>
+      <div class="tl editable" data-edit="timeline" data-label="📍 Xatirələr">${tl}</div>
+    </div>
+
+    <div class="music editable" data-edit="music" data-label="🎵 Musiqi">
+      <div class="disc">🎵</div>
+      <div class="mi"><b>${esc(data.music.title)}</b><span>${esc(data.music.artist)}</span></div>
+      <div class="bars"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="foot">💗 <b>LoveGift.az</b> ilə sevgiylə hazırlanıb</div>
+  `;
+  site.className = 'site' + (mode==='edit' ? ' editing' : '');
+  bindEditables();
+  if(selected) markSelected(selected);
+}
+
+function bindEditables(){
+  site.querySelectorAll('.editable').forEach(el=>{
+    el.onclick = (e)=>{
+      if(mode!=='edit') return;
+      e.stopPropagation();
+      openEditor(el.dataset.edit);
+    };
+  });
+}
+function markSelected(key){
+  site.querySelectorAll('.editable').forEach(el=>el.classList.toggle('sel', el.dataset.edit===key));
+}
+
+/* ============================================================
+   RIGHT PANEL — context editors
+   ============================================================ */
+const EDITORS = {
+  /* hero */
+  names:{icon:'✍️',title:'Adlar',desc:'Sizin adlarınız',
+    render:()=>`
+      ${textField('1-ci ad','hero.name1')}
+      ${textField('2-ci ad','hero.name2')}`},
+  eyebrow:{icon:'✍️',title:'Üst yazı',desc:'Başlığın üstündəki kiçik mətn',
+    render:()=>textField('Üst yazı','hero.eyebrow')},
+  since:{icon:'📅',title:'Xüsusi tarix',desc:'Sayğac bu tarixdən hesablanır',
+    render:()=>`${dateField('Münasibətin başlanğıcı','hero.sinceDate')}<div class="hint">Bu tarix həm "Bizi birləşdirən gün", həm də gün sayğacı üçün istifadə olunur.</div>`},
+  counterMeta:{icon:'⏱',title:'Gün sayğacı',desc:'Avtomatik hesablanır',
+    render:()=>`${dateField('Başlanğıc tarix','hero.sinceDate')}<div class="hint">🔄 Sayğac hər gün avtomatik yenilənir — əl ilə dəyişmək lazım deyil.</div>`},
+  heroBg:{icon:'🖼',title:'Fon şəkli',desc:'Üz qabığının arxa fonu',
+    render:()=>imageField('Fon şəkli','hero.bg')},
+
+  /* letter */
+  letterTitle:{icon:'✍️',title:'Məktub başlığı',desc:'',render:()=>textField('Başlıq','letter.title')},
+  letterSub:{icon:'✍️',title:'Alt başlıq',desc:'',render:()=>textField('Alt başlıq','letter.sub')},
+  letterText:{icon:'💌',title:'Sevgi məktubu',desc:'Ürəyindəkiləri yaz',
+    render:()=>`${areaField('Məktub mətni','letter.text')}${textField('İmza','letter.sign')}
+      <button class="add-btn" onclick="aiLetter()">✨ AI ilə məktub yaz (Premium)</button>`},
+
+  /* gallery */
+  gallery:{icon:'🖼',title:'Foto qalereya',desc:'Şəkilləri əlavə et / sil',
+    render:()=>galleryEditor()},
+
+  /* timeline */
+  timeline:{icon:'📍',title:'Xatirələr taymlaynı',desc:'Mühüm anları əlavə et',
+    render:()=>timelineEditor()},
+
+  /* music */
+  music:{icon:'🎵',title:'Musiqi',desc:'Səhifə açılanda səslənir',
+    render:()=>`
+      ${textField('Mahnının adı','music.title')}
+      ${textField('İfaçı / alt yazı','music.artist')}
+      ${textField('Musiqi linki (mp3 / YouTube)','music.url')}
+      <div class="hint">🎧 Test mühitində link saxlanılır; real versiyada audio fayl yüklənəcək.</div>`},
+
+  /* settings */
+  settings:{icon:'⚙️',title:'Sayt tənzimləmələri',desc:'Tema, parol, şablon',
+    render:()=>`
+      <div class="field"><label>Tema rəngi</label>
+        <div class="swatches">${ACCENTS.map(c=>`<div class="sw ${c===data.accent?'on':''}" style="background:${c}" onclick="setAccent('${c}')"></div>`).join('')}</div>
+      </div>
+      ${textField('Səhifə parolu (boş = açıq)','password')}
+      <div class="hint">🔒 Parol qoyulsa, səhifəni yalnız parolu bilən aça bilər.</div>
+      <div class="field" style="margin-top:18px"><label>Sayt linki (slug)</label>
+        <input type="text" value="rauf-Rauf" id="slugInput" />
+        <div class="hint">lovegift.az/<b id="slugEcho">rauf-Rauf</b></div>
+      </div>`}
+};
+
+function openEditor(key){
+  selected = key;
+  markSelected(key);
+  const ed = EDITORS[key];
+  if(!ed){showEmpty();return;}
+  propIcon.textContent = ed.icon;
+  propTitle.textContent = ed.title;
+  propDesc.textContent = ed.desc;
+  propBody.innerHTML = ed.render();
+  // sync slug echo
+  const slug=document.getElementById('slugInput');
+  if(slug) slug.oninput=()=>document.getElementById('slugEcho').textContent=slug.value||'...';
+}
+
+function showEmpty(){
+  selected=null;markSelected(null);
+  propIcon.textContent='✨';propTitle.textContent='Başla';propDesc.textContent='Şablonda istənilən yerə kliklə';
+  propBody.innerHTML=`
+    <div class="empty">
+      <div class="big">👆</div>
+      <p>Şablon üzərində <b>istənilən yazıya və ya şəklə kliklə</b> — burada onu redaktə edəcəksən.</p>
+      <div class="tags">
+        <i>✍️ Mətn</i><i>🖼 Şəkil</i><i>📅 Tarix</i><i>🎵 Musiqi</i><i>📍 Xatirə</i>
+      </div>
+    </div>`;
+}
+
+/* ---------- field builders ---------- */
+function get(path){return path.split('.').reduce((o,k)=>o[k],data);}
+function set(path,val){const ks=path.split('.');const last=ks.pop();ks.reduce((o,k)=>o[k],data)[last]=val;render();}
+
+function textField(label,path){
+  return `<div class="field"><label>${label}</label>
+    <input type="text" value="${esc(get(path))}" oninput="set('${path}',this.value)"/></div>`;
+}
+function areaField(label,path){
+  return `<div class="field"><label>${label}</label>
+    <textarea oninput="set('${path}',this.value)">${esc(get(path))}</textarea></div>`;
+}
+function dateField(label,path){
+  return `<div class="field"><label>${label}</label>
+    <input type="date" value="${get(path)}" oninput="set('${path}',this.value)"/></div>`;
+}
+function imageField(label,path){
+  const v=get(path);
+  return `<div class="field"><label>${label}</label>
+    <div class="img-pick">
+      <div class="img-prev" style="background-image:url('${v}')"></div>
+      <label class="upload-btn">⬆️ Şəkil yüklə<span>JPG / PNG</span>
+        <input type="file" accept="image/*" style="display:none" onchange="uploadImg(event,'${path}')"/>
+      </label>
+    </div>
+    <div class="field" style="margin-top:8px"><label>və ya link</label>
+      <input type="text" value="${esc(v)}" oninput="set('${path}',this.value)"/></div>
+    </div>`;
+}
+function setAccent(c){data.accent=c;openEditor('settings');render();}
+
+/* image upload -> dataURL (test); real: Cloudinary/S3 */
+function uploadImg(e,path){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{set(path,r.result);openEditor(selected);};
+  r.readAsDataURL(f);
+}
+
+/* gallery editor */
+function galleryEditor(){
+  const items=data.gallery.map((src,i)=>`
+    <div class="list-item">
+      <button class="rm" onclick="delGallery(${i})">✕</button>
+      <div class="img-prev" style="background-image:url('${src}');width:100%;height:90px;margin-bottom:8px"></div>
+      <label class="upload-btn" style="margin-bottom:6px">⬆️ Dəyiş
+        <input type="file" accept="image/*" style="display:none" onchange="replGallery(event,${i})"/>
+      </label>
+      <input type="text" value="${esc(src)}" oninput="data.gallery[${i}]=this.value;render()" placeholder="şəkil linki"/>
+    </div>`).join('');
+  return items + `<button class="add-btn" onclick="addGallery()">＋ Şəkil əlavə et</button>`;
+}
+function addGallery(){data.gallery.push('https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=600&auto=format&fit=crop');render();openEditor('gallery');}
+function delGallery(i){data.gallery.splice(i,1);render();openEditor('gallery');}
+function replGallery(e,i){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{data.gallery[i]=r.result;render();openEditor('gallery');};r.readAsDataURL(f);}
+
+/* timeline editor */
+function timelineEditor(){
+  const items=data.timeline.map((ev,i)=>`
+    <div class="list-item">
+      <button class="rm" onclick="delEv(${i})">✕</button>
+      <input type="text" value="${esc(ev.date)}" oninput="data.timeline[${i}].date=this.value;render()" placeholder="Tarix (məs: 14 Fevral 2022)"/>
+      <input type="text" value="${esc(ev.title)}" oninput="data.timeline[${i}].title=this.value;render()" placeholder="Başlıq"/>
+      <textarea oninput="data.timeline[${i}].desc=this.value;render()" placeholder="Təsvir" style="min-height:54px">${esc(ev.desc)}</textarea>
+    </div>`).join('');
+  return items + `<button class="add-btn" onclick="addEv()">＋ Xatirə əlavə et</button>`;
+}
+function addEv(){data.timeline.push({date:'Yeni tarix',title:'Yeni xatirə',desc:'Təsvir...'});render();openEditor('timeline');}
+function delEv(i){data.timeline.splice(i,1);render();openEditor('timeline');}
+
+function aiLetter(){
+  const samples=[
+    'Hər səhər gözlərimi açanda ilk düşündüyüm sənsən. Sən mənim ən gözəl təsadüfüm, ən şirin alışqanlığımsan.',
+    'Səninlə dünya daha rəngli, gülüşlər daha səmimi, anlar daha mənalıdır. Səni sonsuza qədər sevəcəyəm.',
+    'Sən gələndə ürəyimə yaz gəldi. İndi hər günüm səninlə bayramdır, hər anım səninlə xatirədir.'
+  ];
+  data.letter.text=samples[Math.floor(daysSince(data.hero.sinceDate)%3)];
+  render();openEditor('letterText');
+}
+
+/* ============================================================
+   TOP CONTROLS
+   ============================================================ */
+document.getElementById('viewSeg').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('device').classList.toggle('desktop', b.dataset.v==='desktop');
+};
+document.getElementById('modeSeg').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  mode=b.dataset.m;render();
+};
+document.getElementById('rail').onclick=e=>{
+  const r=e.target.closest('.ri');if(!r)return;
+  document.querySelectorAll('.rail .ri').forEach(x=>x.classList.remove('active'));
+  r.classList.add('active');
+  const sec=r.dataset.sec;
+  if(mode!=='edit'){document.querySelector('#modeSeg [data-m=edit]').click();}
+  // map rail -> default editor key
+  const map={hero:'names',counter:'counterMeta',letter:'letterText',gallery:'gallery',timeline:'timeline',music:'music',settings:'settings'};
+  openEditor(map[sec]);
+  // scroll into view
+  const target=site.querySelector(`[data-edit="${map[sec]}"]`)||site.querySelector(`[data-edit="${sec}"]`);
+  if(target) target.scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('tplSelect').onchange=e=>{data.template=e.target.value;};
+
+document.getElementById('saveBtn').onclick=()=>{
+  const b=document.getElementById('saveBtn');
+  localStorage.setItem('lovegift_demo',JSON.stringify(data));
+  b.textContent='✅ Saxlanıldı';setTimeout(()=>b.textContent='💾 Yadda saxla',1500);
+};
+
+/* publish */
+document.getElementById('publishBtn').onclick=()=>{
+  const slug='rauf-Rauf';
+  const link='lovegift.az/'+slug;
+  document.getElementById('liveLink').textContent=link;
+  document.getElementById('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent('https://'+link);
+  document.getElementById('modal').classList.add('show');
+};
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function copyLink(){navigator.clipboard?.writeText('https://'+document.getElementById('liveLink').textContent);}
+
+/* click empty canvas -> deselect */
+document.querySelector('.canvas-wrap').addEventListener('click',e=>{
+  if(e.target.classList.contains('canvas-wrap')||e.target.classList.contains('device')) showEmpty();
+});
+
+/* init */
+(function(){
+  const saved=localStorage.getItem('lovegift_demo');
+  if(saved){try{Object.assign(data,JSON.parse(saved));}catch(e){}}
+  render();showEmpty();
+})();
+</script>
+</body>
+</html>

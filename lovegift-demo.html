@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoveGift.az — Demo (Test Mühiti)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: { extend: { fontFamily: {
+      display: ['"Playfair Display"', 'serif'],
+      script: ['"Great Vibes"', 'cursive'],
+      sans: ['Inter', 'sans-serif'],
+    }}}
+  }
+</script>
+<style>
+  body { font-family: Inter, sans-serif; }
+
+  /* ----- Şablon temaları (CSS dəyişənləri) ----- */
+  #canvas { --bg:#fff5f7; --fg:#3f1d2e; --muted:#9b6a7d; --accent:#e11d48; --soft:#ffe4e6; --display:'Playfair Display'; }
+  #canvas.theme-romantic { --bg:#fff5f7; --fg:#3f1d2e; --muted:#9b6a7d; --accent:#e11d48; --soft:#ffe4e6; --display:'Playfair Display'; }
+  #canvas.theme-dark      { --bg:#100c14; --fg:#f3e9d2; --muted:#b9a98a; --accent:#d4af37; --soft:#1d1822; --display:'Playfair Display'; }
+  #canvas.theme-minimal   { --bg:#ffffff; --fg:#1f2937; --muted:#9ca3af; --accent:#111827; --soft:#f3f4f6; --display:'Inter'; }
+  #canvas.theme-kdrama    { --bg:#fff0f5; --fg:#4a2c3a; --muted:#c98aa5; --accent:#ff6f9c; --soft:#ffe1ec; --display:'Playfair Display'; }
+
+  #canvas { background: var(--bg); color: var(--fg); }
+  .c-accent { color: var(--accent); }
+  .c-soft-bg { background: var(--soft); }
+  .c-display { font-family: var(--display), serif; }
+  .c-muted { color: var(--muted); }
+
+  /* ----- Redaktə olunabilən slotlar ----- */
+  body.mode-edit .slot { position: relative; outline: 2px dashed transparent; outline-offset: 4px; border-radius: 10px; transition: outline-color .15s; cursor: text; }
+  body.mode-edit .slot:hover { outline-color: rgba(225,29,72,.4); }
+  body.mode-edit .slot.selected { outline-color: var(--accent); }
+  body.mode-edit .slot-img { cursor: pointer; }
+  body.mode-edit .slot::after {
+    content: attr(data-label); position: absolute; top: -22px; left: 0;
+    font-size: 10px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+    color:#e11d48; background:#fff; padding:1px 6px; border-radius:6px;
+    opacity:0; transition:opacity .15s; pointer-events:none; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.1);
+  }
+  body.mode-edit .slot:hover::after, body.mode-edit .slot.selected::after { opacity:1; }
+  [contenteditable]:focus { outline:none; }
+
+  /* Preview rejimində bütün redaktor bəzəkləri yox olur */
+  body.mode-preview .slot { outline:none !important; cursor:default; }
+  body.mode-preview .slot::after { display:none; }
+  body.mode-preview .editor-only { display:none !important; }
+
+  .fade-in { animation: fade .5s ease both; }
+  @keyframes fade { from { opacity:0; transform: translateY(8px);} to {opacity:1; transform:none;} }
+  .scrollbar-thin::-webkit-scrollbar{width:8px}
+  .scrollbar-thin::-webkit-scrollbar-thumb{background:#e5d4da;border-radius:4px}
+</style>
+</head>
+<body class="mode-edit bg-gray-100 text-gray-900">
+
+<!-- ============ ÜST PANEL (Toolbar) ============ -->
+<header class="editor-only sticky top-0 z-40 flex items-center justify-between border-b border-rose-100 bg-white/90 px-4 py-2.5 backdrop-blur">
+  <div class="flex items-center gap-3">
+    <div class="text-lg font-bold text-rose-600">❤️ LoveGift<span class="text-gray-400">.az</span></div>
+    <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-500">DEMO · Test Mühiti</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <button onclick="togglePreview(true)" class="rounded-lg border border-gray-200 px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">👁 Önizləmə</button>
+    <button onclick="openPublish()" class="rounded-lg bg-rose-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm shadow-rose-300 hover:bg-rose-700">✨ Saytı Yarat</button>
+  </div>
+</header>
+
+<!-- ============ ƏSAS SAHƏ ============ -->
+<div class="flex">
+
+  <!-- ----- CANVAS (şəxsi səhifə) ----- -->
+  <main class="flex-1 overflow-y-auto" style="height:calc(100vh - 53px)">
+    <div class="mx-auto my-0 max-w-2xl shadow-2xl">
+      <div id="canvas" class="theme-romantic overflow-hidden">
+
+        <!-- COVER -->
+        <section class="relative flex h-[520px] flex-col items-center justify-end overflow-hidden text-center">
+          <img id="coverImg" data-slot="coverImage" class="slot slot-img absolute inset-0 h-full w-full object-cover" data-label="Örtük şəkli" src="" alt="cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10"></div>
+          <div class="relative z-10 mb-14 px-6 text-white">
+            <p class="c-display text-sm uppercase tracking-[.3em] opacity-90 slot" contenteditable="true" data-field="coverKicker" data-label="Kiçik başlıq">SEVGİ HEKAYƏMİZ</p>
+            <h1 class="c-display mt-3 text-5xl font-bold leading-tight slot" contenteditable="true" data-field="coverTitle" data-label="Başlıq">Sənə, sevgilim</h1>
+            <p class="mt-4 font-script text-4xl" id="coverNames">Rauf &amp; Rauf</p>
+          </div>
+          <div class="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 text-white/80 text-xs editor-only">↓ aşağı sürüşdür</div>
+        </section>
+
+        <!-- COUNTER -->
+        <section class="c-soft-bg px-6 py-12 text-center">
+          <p class="c-muted text-xs uppercase tracking-widest">Birlikdə</p>
+          <div id="counter" class="mt-3 flex items-center justify-center gap-4 sm:gap-6"></div>
+          <p class="c-muted mt-4 text-sm">İlk günümüz: <span id="startDateLabel" class="font-medium">—</span></p>
+        </section>
+
+        <!-- LETTER -->
+        <section class="px-8 py-14 text-center">
+          <div class="mx-auto h-px w-12 c-soft-bg" style="background:var(--accent)"></div>
+          <h2 class="c-display c-accent mt-6 text-3xl slot" contenteditable="true" data-field="letterTitle" data-label="Məktub başlığı">Sənə bir neçə söz...</h2>
+          <p class="c-display mx-auto mt-5 max-w-md text-lg leading-relaxed slot" contenteditable="true" data-field="letterBody" data-label="Sevgi məktubu" style="font-style:italic">Səninlə keçən hər an bir xatirəyə çevrilir. Bu səhifəni sənin üçün, bizim hekayəmiz üçün yaratdım. Səni sevirəm.</p>
+        </section>
+
+        <!-- GALLERY -->
+        <section class="px-6 py-10">
+          <h2 class="c-display c-accent mb-5 text-center text-2xl slot" contenteditable="true" data-field="galleryTitle" data-label="Qalereya başlığı">Anlarımız</h2>
+          <div id="gallery" class="grid grid-cols-3 gap-2"></div>
+        </section>
+
+        <!-- TIMELINE -->
+        <section class="px-8 py-12">
+          <h2 class="c-display c-accent mb-8 text-center text-2xl slot" contenteditable="true" data-field="timelineTitle" data-label="Xatirələr başlığı">Yol xəritəmiz</h2>
+          <div id="timeline" class="relative mx-auto max-w-md space-y-7 border-l-2 pl-7" style="border-color:var(--soft)"></div>
+        </section>
+
+        <!-- FINAL -->
+        <section class="c-soft-bg px-8 py-16 text-center">
+          <p class="text-4xl">💌</p>
+          <p class="c-display mt-4 text-2xl slot" contenteditable="true" data-field="finalMessage" data-label="Son mesaj">Səni sevirəm, bu günə qədər və bundan sonra.</p>
+          <p class="c-muted mt-6 text-xs">LoveGift.az ilə ❤ ilə yaradıldı</p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ----- SAĞ PANEL (Toolbar / Inspector) ----- -->
+  <aside class="editor-only w-[340px] shrink-0 overflow-y-auto border-l border-rose-100 bg-white scrollbar-thin" style="height:calc(100vh - 53px)">
+
+    <!-- Kontekstual seçim göstəricisi -->
+    <div id="inspectorHint" class="border-b border-rose-50 bg-rose-50/40 px-5 py-3 text-xs text-rose-500">
+      💡 Şablonda istənilən <b>yazıya klikləyib</b> birbaşa redaktə et, və ya <b>şəklə klikləyib</b> dəyiş. Aşağıdakı paneldən də idarə edə bilərsən.
+    </div>
+
+    <div class="divide-y divide-gray-100">
+
+      <!-- 1. ŞABLON -->
+      <section class="p-5">
+        <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-gray-800">🎨 Şablon</h3>
+        <div id="themeButtons" class="grid grid-cols-2 gap-2"></div>
+      </section>
+
+      <!-- 2. CÜTLÜK -->
+      <section class="p-5">
+        <h3 class="mb-3 text-sm font-bold text-gray-800">💑 Cütlük məlumatı</h3>
+        <label class="mb-1 block text-xs font-medium text-gray-500">Sənin adın</label>
+        <input id="in-partnerA" class="ip" />
+        <label class="mb-1 mt-3 block text-xs font-medium text-gray-500">Sevgilinin adı</label>
+        <input id="in-partnerB" class="ip" />
+        <label class="mb-1 mt-3 block text-xs font-medium text-gray-500">Tanışlıq / münasibət tarixi</label>
+        <input id="in-startDate" type="date" class="ip" />
+      </section>
+
+      <!-- 3. ÖRTÜK -->
+      <section class="p-5">
+        <h3 class="mb-3 text-sm font-bold text-gray-800">🖼 Örtük (Cover)</h3>
+        <button onclick="document.getElementById('coverUpload').click()" class="w-full rounded-lg border-2 border-dashed border-rose-200 py-3 text-sm font-medium text-rose-500 hover:bg-rose-50">⬆ Şəkil yüklə</button>
+        <input id="coverUpload" type="file" accept="image/*" class="hidden" onchange="uploadCover(this)" />
+        <p class="mt-2 text-[11px] text-gray-400">və ya şablonda örtük şəklinə birbaşa kliklə.</p>
+      </section>
+
+      <!-- 4. QALEREYA -->
+      <section class="p-5">
+        <h3 class="mb-3 text-sm font-bold text-gray-800">📸 Foto qalereya</h3>
+        <div id="galleryEditor" class="grid grid-cols-3 gap-2"></div>
+        <button onclick="document.getElementById('galleryUpload').click()" class="mt-3 w-full rounded-lg border-2 border-dashed border-rose-200 py-2 text-sm font-medium text-rose-500 hover:bg-rose-50">+ Şəkil əlavə et</button>
+        <input id="galleryUpload" type="file" accept="image/*" multiple class="hidden" onchange="addGalleryPhotos(this)" />
+      </section>
+
+      <!-- 5. XATİRƏLƏR -->
+      <section class="p-5">
+        <h3 class="mb-3 text-sm font-bold text-gray-800">📅 Xatirələr (Timeline)</h3>
+        <div id="timelineEditor" class="space-y-3"></div>
+        <button onclick="addEvent()" class="mt-3 w-full rounded-lg border-2 border-dashed border-rose-200 py-2 text-sm font-medium text-rose-500 hover:bg-rose-50">+ Yeni xatirə</button>
+      </section>
+
+      <!-- 6. MUSİQİ -->
+      <section class="p-5">
+        <h3 class="mb-3 text-sm font-bold text-gray-800">🎵 Musiqi</h3>
+        <select id="in-music" class="ip" onchange="state.musicTrack=this.value">
+          <option value="ambient-1">Romantik Piano</option>
+          <option value="ambient-2">Yumşaq Akustik</option>
+          <option value="ambient-3">Lo-fi Sevgi</option>
+          <option value="none">Musiqisiz</option>
+        </select>
+        <label class="mt-3 flex items-center gap-2 text-sm text-gray-600">
+          <input id="in-autoplay" type="checkbox" checked class="accent-rose-600" /> Səhifə açılanda avtomatik çal
+        </label>
+      </section>
+
+    </div>
+  </aside>
+</div>
+
+<!-- ============ PREVIEW REJİMİ — geri düyməsi ============ -->
+<button onclick="togglePreview(false)" class="preview-only fixed left-4 top-4 z-50 hidden rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-rose-600 shadow-lg backdrop-blur hover:bg-white">← Redaktora qayıt</button>
+
+<!-- Musiqi düyməsi (həm preview, həm publish-də) -->
+<button id="musicBtn" onclick="toggleMusic()" class="preview-only fixed bottom-5 right-5 z-50 hidden h-12 w-12 items-center justify-center rounded-full bg-rose-600 text-xl text-white shadow-lg hover:bg-rose-700">🎵</button>
+<audio id="audio" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"></audio>
+
+<!-- ============ PUBLISH MODAL ============ -->
+<div id="publishModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-2xl bg-white p-7 text-center shadow-2xl fade-in">
+    <div class="text-5xl">🎉</div>
+    <h2 class="mt-3 text-2xl font-bold text-gray-900">Saytınız hazırdır!</h2>
+    <p class="mt-1 text-sm text-gray-500">Linki və ya QR kodu sevdiyiniz insana göndərin.</p>
+
+    <div class="mt-5 flex items-center gap-2 rounded-xl border border-rose-100 bg-rose-50/50 p-3">
+      <span class="flex-1 truncate text-left text-sm font-medium text-rose-700" id="publishLink">lovegift.az/rauf-rauf</span>
+      <button onclick="copyLink()" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Kopyala</button>
+    </div>
+
+    <img id="qrImg" class="mx-auto mt-5 h-40 w-40 rounded-xl border border-gray-100" alt="QR kod" />
+
+    <div class="mt-6 flex gap-2">
+      <button onclick="closePublish(); togglePreview(true)" class="flex-1 rounded-lg border border-gray-200 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">👁 Səhifəni gör</button>
+      <button onclick="closePublish()" class="flex-1 rounded-lg bg-rose-600 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Bağla</button>
+    </div>
+    <p class="mt-3 text-[11px] text-gray-400">Demo: link real deyil, yalnız nümayiş üçün.</p>
+  </div>
+</div>
+
+<style>
+  .ip { width:100%; border:1px solid #e5e7eb; border-radius:.6rem; padding:.5rem .7rem; font-size:.875rem; outline:none; }
+  .ip:focus { border-color:#f43f5e; box-shadow:0 0 0 3px rgba(244,63,94,.15); }
+</style>
+
+<script>
+/* =========================================================
+   STATE (mock data) — real proyektdə bu, DB-dəki Site.content JSON-udur
+   ========================================================= */
+const state = {
+  theme: 'romantic',
+  partnerA: 'Rauf',
+  partnerB: 'Rauf',
+  startDate: '2021-09-14',
+  musicTrack: 'ambient-1',
+  gallery: [
+    'https://picsum.photos/seed/love1/500/500',
+    'https://picsum.photos/seed/love2/500/500',
+    'https://picsum.photos/seed/love3/500/500',
+    'https://picsum.photos/seed/love4/500/500',
+    'https://picsum.photos/seed/love5/500/500',
+    'https://picsum.photos/seed/love6/500/500',
+  ],
+  cover: 'https://picsum.photos/seed/coverlove/900/1200',
+  timeline: [
+    { date: '14 Sentyabr 2021', title: 'İlk tanışlıq', desc: 'Hər şey bir baxışla başladı.' },
+    { date: '2 Yanvar 2022',    title: 'İlk səyahət',  desc: 'Birlikdə ilk macəramız.' },
+    { date: '14 Fevral 2023',   title: 'Sevgililər günü', desc: 'Unudulmaz bir gecə.' },
+  ],
+};
+
+const THEMES = [
+  { id:'romantic', name:'Romantik', sw:'#e11d48' },
+  { id:'dark',     name:'Dark Elegant', sw:'#d4af37' },
+  { id:'minimal',  name:'Minimal', sw:'#111827' },
+  { id:'kdrama',   name:'K-Drama', sw:'#ff6f9c' },
+];
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+
+function applyTheme() {
+  $('canvas').className = 'overflow-hidden theme-' + state.theme;
+}
+
+function renderThemeButtons() {
+  $('themeButtons').innerHTML = THEMES.map(t => `
+    <button onclick="state.theme='${t.id}';applyTheme();renderThemeButtons()"
+      class="flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-medium transition ${state.theme===t.id?'border-rose-500 bg-rose-50':'border-gray-200 hover:border-rose-200'}">
+      <span class="h-4 w-4 rounded-full" style="background:${t.sw}"></span>${t.name}
+    </button>`).join('');
+}
+
+function renderNames() {
+  $('coverNames').textContent = `${state.partnerA} ❤ ${state.partnerB}`;
+}
+
+function renderCover() { $('coverImg').src = state.cover; }
+
+function renderStartDate() {
+  const d = new Date(state.startDate);
+  $('startDateLabel').textContent = d.toLocaleDateString('az-AZ', { day:'numeric', month:'long', year:'numeric' });
+}
+
+function renderCounter() {
+  const start = new Date(state.startDate).getTime();
+  const diff = Math.max(0, Date.now() - start);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor(diff / 3600000) % 24;
+  const mins = Math.floor(diff / 60000) % 60;
+  const secs = Math.floor(diff / 1000) % 60;
+  const cell = (n, l) => `
+    <div class="flex flex-col items-center">
+      <span class="c-display c-accent text-3xl font-bold sm:text-4xl">${n}</span>
+      <span class="c-muted text-[10px] uppercase tracking-widest">${l}</span>
+    </div>`;
+  $('counter').innerHTML = [cell(days,'gün'), cell(hours,'saat'), cell(mins,'dəq'), cell(secs,'san')]
+    .join('<span class="c-muted text-2xl">:</span>');
+}
+
+function renderGallery() {
+  $('gallery').innerHTML = state.gallery.map((src,i)=>`
+    <div class="slot slot-img group relative aspect-square overflow-hidden rounded-lg" data-label="Foto" onclick="replaceGalleryPhoto(${i})">
+      <img src="${src}" class="h-full w-full object-cover transition group-hover:scale-105" alt="foto ${i+1}"/>
+    </div>`).join('');
+}
+
+function renderGalleryEditor() {
+  $('galleryEditor').innerHTML = state.gallery.map((src,i)=>`
+    <div class="relative aspect-square overflow-hidden rounded-lg">
+      <img src="${src}" class="h-full w-full object-cover" alt=""/>
+      <button onclick="removeGalleryPhoto(${i})" class="absolute right-0.5 top-0.5 h-5 w-5 rounded-full bg-black/60 text-xs text-white hover:bg-red-600">×</button>
+    </div>`).join('');
+}
+
+function renderTimeline() {
+  $('timeline').innerHTML = state.timeline.map(e=>`
+    <div class="relative">
+      <span class="absolute -left-[34px] top-1 h-3 w-3 rounded-full ring-4" style="background:var(--accent);--tw-ring-color:var(--soft)"></span>
+      <p class="c-accent text-xs font-semibold">${e.date}</p>
+      <p class="c-display mt-0.5 text-lg">${e.title}</p>
+      <p class="c-muted text-sm">${e.desc}</p>
+    </div>`).join('');
+}
+
+function renderTimelineEditor() {
+  $('timelineEditor').innerHTML = state.timeline.map((e,i)=>`
+    <div class="rounded-lg border border-gray-100 bg-gray-50/50 p-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold text-gray-400">Xatirə ${i+1}</span>
+        <button onclick="removeEvent(${i})" class="text-xs text-gray-400 hover:text-red-500">sil</button>
+      </div>
+      <input class="ip mt-1.5 text-xs" placeholder="Tarix" value="${e.date}" oninput="state.timeline[${i}].date=this.value;renderTimeline()"/>
+      <input class="ip mt-1.5 text-xs" placeholder="Başlıq" value="${e.title}" oninput="state.timeline[${i}].title=this.value;renderTimeline()"/>
+      <input class="ip mt-1.5 text-xs" placeholder="Təsvir" value="${e.desc}" oninput="state.timeline[${i}].desc=this.value;renderTimeline()"/>
+    </div>`).join('');
+}
+
+function renderAll() {
+  applyTheme(); renderThemeButtons(); renderNames(); renderCover();
+  renderStartDate(); renderCounter(); renderGallery(); renderGalleryEditor();
+  renderTimeline(); renderTimelineEditor();
+}
+
+/* =========================================================
+   CONTENTEDITABLE — şablon üzərində birbaşa redaktə + seçim
+   ========================================================= */
+function selectSlot(el) {
+  document.querySelectorAll('.slot.selected').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+document.querySelectorAll('.slot').forEach(el=>{
+  el.addEventListener('click', ()=> { if(!document.body.classList.contains('mode-edit')) return; selectSlot(el); });
+});
+// (Mətn dəyişiklikləri birbaşa DOM-dadır; demo üçün state-ə yazmağa ehtiyac yoxdur,
+//  amma real proyektdə input → Site.content JSON autosave olur.)
+
+/* =========================================================
+   PANEL INPUT-LARI
+   ========================================================= */
+function bindInput(id, key, after) {
+  const el = $(id);
+  el.value = state[key];
+  el.addEventListener('input', ()=>{ state[key]=el.value; after && after(); });
+}
+bindInput('in-partnerA','partnerA', renderNames);
+bindInput('in-partnerB','partnerB', renderNames);
+bindInput('in-startDate','startDate', ()=>{ renderStartDate(); renderCounter(); });
+$('in-music').value = state.musicTrack;
+
+/* ----- Şəkil yükləmə (FileReader → base64) ----- */
+function fileToUrl(file, cb){ const r=new FileReader(); r.onload=()=>cb(r.result); r.readAsDataURL(file); }
+function uploadCover(input){ if(input.files[0]) fileToUrl(input.files[0], u=>{ state.cover=u; renderCover(); }); }
+function addGalleryPhotos(input){
+  [...input.files].forEach(f=>fileToUrl(f, u=>{ state.gallery.push(u); renderGallery(); renderGalleryEditor(); }));
+  input.value='';
+}
+function removeGalleryPhoto(i){ state.gallery.splice(i,1); renderGallery(); renderGalleryEditor(); }
+function replaceGalleryPhoto(i){
+  if(!document.body.classList.contains('mode-edit')) return;
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>{ if(inp.files[0]) fileToUrl(inp.files[0], u=>{ state.gallery[i]=u; renderGallery(); renderGalleryEditor(); }); };
+  inp.click();
+}
+
+/* ----- Timeline ----- */
+function addEvent(){ state.timeline.push({date:'Yeni tarix', title:'Yeni xatirə', desc:'Təsvir...'}); renderTimeline(); renderTimelineEditor(); }
+function removeEvent(i){ state.timeline.splice(i,1); renderTimeline(); renderTimelineEditor(); }
+
+/* =========================================================
+   PREVIEW / MUSİQİ / PUBLISH
+   ========================================================= */
+function togglePreview(on){
+  document.body.classList.toggle('mode-edit', !on);
+  document.body.classList.toggle('mode-preview', on);
+  document.querySelectorAll('.preview-only').forEach(e=>e.classList.toggle('hidden', !on));
+  if(on){ window.scrollTo(0,0); document.querySelector('main').scrollTo(0,0);
+    if($('in-autoplay').checked && state.musicTrack!=='none') playMusic(); }
+  else stopMusic();
+}
+let playing=false;
+function playMusic(){ $('audio').play().then(()=>{playing=true;$('musicBtn').textContent='⏸';}).catch(()=>{}); }
+function stopMusic(){ $('audio').pause(); playing=false; $('musicBtn').textContent='🎵'; }
+function toggleMusic(){ playing?stopMusic():playMusic(); }
+
+function slugify(s){ return s.toString().toLowerCase().trim()
+  .replace(/ə/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ç/g,'c').replace(/ş/g,'s').replace(/ğ/g,'g')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+
+function openPublish(){
+  const slug = `${slugify(state.partnerA)}-${slugify(state.partnerB)}`;
+  const url = `lovegift.az/${slug}`;
+  $('publishLink').textContent = url;
+  $('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent('https://'+url)}`;
+  const m=$('publishModal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closePublish(){ const m=$('publishModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function copyLink(){ navigator.clipboard?.writeText('https://'+$('publishLink').textContent); }
+
+/* ============ INIT ============ */
+renderAll();
+setInterval(renderCounter, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoveGift.az — Prototip (Test Mühiti)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: {
+    display: ['"Playfair Display"', 'serif'],
+    script: ['"Great Vibes"', 'cursive'],
+    sans: ['Inter', 'sans-serif'],
+  }}}}
+</script>
+<style>
+  body { font-family: Inter, sans-serif; }
+  #canvas { --bg:#fff5f7; --fg:#3f1d2e; --muted:#9b6a7d; --accent:#e11d48; --soft:#ffe4e6; --display:'Playfair Display'; }
+  #canvas.theme-romantic  { --bg:#fff5f7; --fg:#3f1d2e; --muted:#9b6a7d; --accent:#e11d48; --soft:#ffe4e6; }
+  #canvas.theme-minimal   { --bg:#fff; --fg:#1f2937; --muted:#9ca3af; --accent:#111827; --soft:#f3f4f6; --display:'Inter'; }
+  #canvas.theme-premium   { --bg:#0f0a08; --fg:#f5e6d3; --muted:#c4a574; --accent:#d4af37; --soft:#1a1410; }
+  #canvas.theme-vintage   { --bg:#f4ead5; --fg:#4a3728; --muted:#8b7355; --accent:#8b4513; --soft:#e8dcc4; }
+  #canvas.theme-anime     { --bg:#fef3ff; --fg:#4c1d95; --muted:#a78bfa; --accent:#ec4899; --soft:#ede9fe; }
+  #canvas.theme-travel    { --bg:#ecfdf5; --fg:#064e3b; --muted:#6b9080; --accent:#059669; --soft:#d1fae5; }
+  #canvas.theme-birthday  { --bg:#fffbeb; --fg:#78350f; --muted:#d97706; --accent:#f59e0b; --soft:#fef3c7; }
+  #canvas.theme-engagement{ --bg:#fdf2f8; --fg:#831843; --muted:#db2777; --accent:#be185d; --soft:#fce7f3; }
+  #canvas.theme-wedding   { --bg:#fafafa; --fg:#1c1917; --muted:#a8a29e; --accent:#78716c; --soft:#f5f5f4; }
+  #canvas.theme-kdrama    { --bg:#fff0f5; --fg:#4a2c3a; --muted:#c98aa5; --accent:#ff6f9c; --soft:#ffe1ec; }
+  #canvas.theme-dark      { --bg:#100c14; --fg:#f3e9d2; --muted:#b9a98a; --accent:#d4af37; --soft:#1d1822; }
+  #canvas { background: var(--bg); color: var(--fg); }
+  .c-accent { color: var(--accent); }
+  .c-soft-bg { background: var(--soft); }
+  .c-display { font-family: var(--display), serif; }
+  .c-muted { color: var(--muted); }
+  body.mode-edit .slot { position:relative; outline:2px dashed transparent; outline-offset:4px; border-radius:10px; transition:outline-color .15s; cursor:text; }
+  body.mode-edit .slot:hover { outline-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+  body.mode-edit .slot.selected { outline-color: var(--accent); }
+  body.mode-edit .slot-img { cursor:pointer; }
+  body.mode-edit .slot::after {
+    content:attr(data-label); position:absolute; top:-22px; left:0; font-size:10px; font-weight:600;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--accent); background:#fff; padding:1px 6px;
+    border-radius:6px; opacity:0; transition:opacity .15s; pointer-events:none; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.1);
+  }
+  body.mode-edit .slot:hover::after, body.mode-edit .slot.selected::after { opacity:1; }
+  body.mode-preview .slot { outline:none!important; cursor:default; }
+  body.mode-preview .slot::after { display:none; }
+  body.mode-preview .editor-only { display:none!important; }
+  [contenteditable]:focus { outline:none; }
+  .fade-in { animation:fade .45s ease both; }
+  @keyframes fade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .gallery-slide .gal-item { display:none; }
+  .gallery-slide .gal-item.active { display:block; }
+  .watermark { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:30;
+    font-size:10px; color:rgba(0,0,0,.35); background:rgba(255,255,255,.85); padding:4px 10px; border-radius:20px; }
+  .scrollbar-thin::-webkit-scrollbar{width:8px}
+  .scrollbar-thin::-webkit-scrollbar-thumb{background:#e5d4da;border-radius:4px}
+</style>
+</head>
+<body class="mode-edit bg-gray-100 text-gray-900">
+
+<!-- Toolbar -->
+<header class="editor-only sticky top-0 z-40 flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-white/90 px-4 py-2.5 backdrop-blur">
+  <div class="flex items-center gap-3">
+    <div class="text-lg font-bold text-rose-600">❤️ LoveGift<span class="text-gray-400">.az</span></div>
+    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">PROTOTİP · Phase 0</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <select id="planSelect" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs font-semibold" onchange="setPlan(this.value)">
+      <option value="free">Free</option>
+      <option value="standard">Standard (5–10 ₼)</option>
+      <option value="premium">Premium (20–30 ₼)</option>
+      <option value="custom">Custom (50+ ₼)</option>
+    </select>
+    <button onclick="togglePreview(true)" class="rounded-lg border border-gray-200 px-3.5 py-1.5 text-sm font-medium hover:bg-gray-50">👁 Önizləmə</button>
+    <button onclick="openPublish()" class="rounded-lg bg-rose-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700">✨ Saytı Yarat</button>
+  </div>
+</header>
+
+<div class="flex">
+  <!-- Canvas -->
+  <main class="flex-1 overflow-y-auto" style="height:calc(100vh - 53px)">
+    <div class="mx-auto max-w-2xl shadow-2xl">
+      <div id="canvas" class="theme-romantic overflow-hidden">
+
+        <section class="relative flex h-[500px] flex-col items-center justify-end overflow-hidden text-center">
+          <img id="coverImg" class="slot slot-img absolute inset-0 h-full w-full object-cover" data-label="Örtük şəkli" src="" alt="" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15"></div>
+          <div class="relative z-10 mb-12 px-6 text-white">
+            <p class="c-display text-sm uppercase tracking-[.3em] opacity-90 slot" contenteditable="true" data-label="Kiçik başlıq" id="coverKicker">SEVGİ HEKAYƏMİZ</p>
+            <h1 class="c-display mt-3 text-5xl font-bold slot" contenteditable="true" data-label="Başlıq" id="coverTitle">Sənə, sevgilim</h1>
+            <p class="mt-4 font-script text-4xl" id="coverNames">Rauf ❤ Rauf</p>
+          </div>
+        </section>
+
+        <section class="c-soft-bg px-6 py-12 text-center">
+          <p class="c-muted text-xs uppercase tracking-widest">Birlikdə keçən</p>
+          <p class="c-display c-accent mt-2 text-lg" id="dayPhrase">Münasibətimizin 1248-ci günü</p>
+          <div id="counter" class="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-5"></div>
+          <p class="c-muted mt-4 text-sm">İlk günümüz: <span id="startDateLabel" class="font-medium">—</span></p>
+        </section>
+
+        <section class="px-8 py-14 text-center">
+          <h2 class="c-display c-accent text-3xl slot" contenteditable="true" data-label="Məktub başlığı" id="letterTitle">Sənə bir neçə söz...</h2>
+          <p class="c-display mx-auto mt-5 max-w-md text-lg leading-relaxed slot" contenteditable="true" data-label="Sevgi məktubu" id="letterBody" style="font-style:italic">Səninlə keçən hər an bir xatirəyə çevrilir. Bu səhifəni sənin üçün yaratdım.</p>
+        </section>
+
+        <section class="px-6 py-10">
+          <h2 class="c-display c-accent mb-5 text-center text-2xl slot" contenteditable="true" data-label="Qalereya" id="galleryTitle">Anlarımız</h2>
+          <div id="gallery" class="grid grid-cols-3 gap-2"></div>
+          <div id="gallerySlides" class="gallery-slide hidden relative aspect-[4/3] overflow-hidden rounded-xl"></div>
+        </section>
+
+        <section class="px-6 py-10 c-soft-bg">
+          <h2 class="c-display c-accent mb-4 text-center text-2xl slot" contenteditable="true" data-label="Video" id="videoTitle">Sənə video mesajım</h2>
+          <div class="slot slot-img relative mx-auto max-w-lg overflow-hidden rounded-xl bg-black/10" data-label="Video" onclick="pickVideo()">
+            <video id="videoEl" class="w-full" controls poster=""></video>
+            <p id="videoPlaceholder" class="py-16 text-center text-sm c-muted">Video əlavə et (paneldən və ya kliklə)</p>
+          </div>
+        </section>
+
+        <section class="px-8 py-12">
+          <h2 class="c-display c-accent mb-8 text-center text-2xl slot" contenteditable="true" data-label="Xatirələr" id="timelineTitle">Yol xəritəmiz</h2>
+          <div id="timeline" class="relative mx-auto max-w-md space-y-7 border-l-2 pl-7" style="border-color:var(--soft)"></div>
+        </section>
+
+        <section class="px-6 py-10">
+          <h2 class="c-display c-accent mb-4 text-center text-2xl slot" contenteditable="true" data-label="Xəritə" id="mapTitle">İlk görüş yerimiz</h2>
+          <p class="c-muted mb-3 text-center text-sm" id="mapLabel">Bakı, Azərbaycan</p>
+          <div class="overflow-hidden rounded-xl border shadow-sm" style="border-color:var(--soft)">
+            <iframe id="mapFrame" title="Xəritə" class="h-56 w-full border-0" loading="lazy"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=49.82%2C40.38%2C49.92%2C40.44&layer=mapnik&marker=40.4093%2C49.8671"></iframe>
+          </div>
+        </section>
+
+        <section class="c-soft-bg px-8 py-16 text-center">
+          <p class="text-4xl">💌</p>
+          <p class="c-display mt-4 text-2xl slot" contenteditable="true" data-label="Son mesaj" id="finalMessage">Səni sevirəm, bu günə qədər və bundan sonra.</p>
+          <p class="c-muted mt-6 text-xs editor-only">Watermark plana görə görünür</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Inspector -->
+  <aside class="editor-only w-[360px] shrink-0 overflow-y-auto border-l border-rose-100 bg-white scrollbar-thin" style="height:calc(100vh - 53px)">
+    <div class="border-b border-rose-50 bg-rose-50/50 px-4 py-3 text-xs text-rose-600">
+      <b>Test mühiti:</b> Backend yoxdur. <code class="text-[10px]">state</code> obyekti gələcək <code class="text-[10px]">Site.content</code> JSON-dur.
+    </div>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">🎨 Şablon (11 kateqoriya)</h3>
+      <div id="themeButtons" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto scrollbar-thin"></div>
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">💑 Cütlük</h3>
+      <label class="text-xs text-gray-500">Sənin adın</label>
+      <input id="in-partnerA" class="ip" />
+      <label class="mt-2 block text-xs text-gray-500">Sevgilinin adı</label>
+      <input id="in-partnerB" class="ip" />
+      <label class="mt-2 block text-xs text-gray-500">Tanışlıq tarixi</label>
+      <input id="in-startDate" type="date" class="ip" />
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">🔗 Link formatı</h3>
+      <label class="flex items-center gap-2 text-sm"><input type="radio" name="urlStyle" value="path" checked onchange="state.urlStyle='path'"/> lovegift.az/rauf-Rauf</label>
+      <label class="mt-2 flex items-center gap-2 text-sm"><input type="radio" name="urlStyle" value="subdomain" onchange="state.urlStyle='subdomain'"/> raufRauf.lovegift.az <span class="text-[10px] text-amber-600">(Premium)</span></label>
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">🔒 Parol qorunması</h3>
+      <input id="in-password" type="password" placeholder="Boş = parolsuz" class="ip" />
+      <p class="mt-1 text-[10px] text-gray-400">Önizləmədə parol soruşulacaq (demo).</p>
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">🖼 Örtük şəkli</h3>
+      <button type="button" onclick="document.getElementById('coverUpload').click()" class="w-full rounded-lg border-2 border-dashed border-rose-200 py-2 text-sm text-rose-600">Şəkil yüklə</button>
+      <input id="coverUpload" type="file" accept="image/*" class="hidden" onchange="uploadCover(this)" />
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">📸 Qalereya</h3>
+      <select id="galleryLayout" class="ip mb-2" onchange="state.galleryLayout=this.value;renderGallery()">
+        <option value="grid">Grid (şəbəkə)</option>
+        <option value="slide">Slayd</option>
+      </select>
+      <div id="galleryEditor" class="grid grid-cols-3 gap-1.5"></div>
+      <button onclick="document.getElementById('galleryUpload').click()" class="mt-2 w-full rounded-lg border-2 border-dashed border-rose-200 py-2 text-sm text-rose-600">+ Şəkil</button>
+      <input id="galleryUpload" type="file" accept="image/*" multiple class="hidden" onchange="addGalleryPhotos(this)" />
+      <p id="photoLimitHint" class="mt-1 text-[10px] text-gray-400"></p>
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">🎬 Video mesaj</h3>
+      <button onclick="pickVideo()" class="w-full rounded-lg border-2 border-dashed border-rose-200 py-2 text-sm text-rose-600">Video yüklə</button>
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">📍 Xəritə</h3>
+      <input id="in-mapLabel" class="ip" placeholder="Məkan adı" />
+      <label class="mt-2 block text-xs text-gray-500">En (lat)</label>
+      <input id="in-mapLat" type="number" step="0.0001" class="ip" />
+      <label class="mt-2 block text-xs text-gray-500">Uzunluq (lng)</label>
+      <input id="in-mapLng" type="number" step="0.0001" class="ip" />
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">📅 Xatirələr</h3>
+      <div id="timelineEditor" class="space-y-2 max-h-40 overflow-y-auto scrollbar-thin"></div>
+      <button onclick="addEvent()" class="mt-2 w-full rounded-lg border-2 border-dashed border-rose-200 py-2 text-sm text-rose-600">+ Xatirə</button>
+    </section>
+
+    <section class="border-b p-4">
+      <h3 class="mb-2 text-sm font-bold">🎵 Musiqi</h3>
+      <select id="in-music" class="ip">
+        <option value="ambient-1">Romantik Piano</option>
+        <option value="ambient-2">Akustik</option>
+        <option value="none">Yox</option>
+      </select>
+      <label class="mt-2 flex items-center gap-2 text-sm"><input id="in-autoplay" type="checkbox" checked class="accent-rose-600"/> Autoplay</label>
+    </section>
+
+    <section class="p-4">
+      <h3 class="mb-2 text-sm font-bold">✨ AI (Premium mock)</h3>
+      <button onclick="generateAiLetter()" class="w-full rounded-lg bg-violet-600 py-2 text-sm font-semibold text-white hover:bg-violet-700">AI Sevgi Məktubu</button>
+      <button onclick="generateAiCaptions()" class="mt-2 w-full rounded-lg border border-violet-200 py-2 text-sm text-violet-700 hover:bg-violet-50">AI Foto Başlıqları</button>
+      <p id="aiHint" class="mt-2 text-[10px] text-gray-400"></p>
+    </section>
+  </aside>
+</div>
+
+<button onclick="togglePreview(false)" class="preview-only fixed left-4 top-4 z-50 hidden rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-rose-600 shadow-lg">← Redaktora qayıt</button>
+<button id="musicBtn" onclick="toggleMusic()" class="preview-only fixed bottom-5 right-5 z-50 hidden flex h-12 w-12 items-center justify-center rounded-full bg-rose-600 text-xl text-white shadow-lg">🎵</button>
+<div id="watermark" class="watermark preview-only hidden">LoveGift.az ilə yaradıldı</div>
+<audio id="audio" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"></audio>
+
+<!-- Parol modal -->
+<div id="passwordModal" class="preview-only fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+  <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
+    <p class="text-3xl">🔒</p>
+    <h3 class="mt-2 text-lg font-bold">Bu səhifə parolla qorunur</h3>
+    <input id="passwordTry" type="password" placeholder="Parol" class="ip mt-4" />
+    <button onclick="checkPassword()" class="mt-3 w-full rounded-lg bg-rose-600 py-2.5 text-sm font-semibold text-white">Daxil ol</button>
+    <p id="passwordErr" class="mt-2 hidden text-xs text-red-500">Yanlış parol</p>
+  </div>
+</div>
+
+<!-- Publish modal -->
+<div id="publishModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-2xl bg-white p-7 text-center shadow-2xl fade-in">
+    <div class="text-5xl">🎉</div>
+    <h2 class="mt-3 text-2xl font-bold">Saytınız hazırdır!</h2>
+    <p class="mt-1 text-sm text-gray-500">Link və ya QR kodu sevdiyiniz insana göndərin.</p>
+    <div class="mt-5 flex items-center gap-2 rounded-xl border border-rose-100 bg-rose-50/50 p-3">
+      <span class="flex-1 truncate text-left text-sm font-medium text-rose-700" id="publishLink"></span>
+      <button onclick="copyLink()" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Kopyala</button>
+    </div>
+    <img id="qrImg" class="mx-auto mt-5 h-40 w-40 rounded-xl border" alt="QR" />
+    <div class="mt-4 rounded-lg bg-gray-50 p-3 text-left text-xs text-gray-600">
+      <p><b>Plan:</b> <span id="publishPlan">—</span></p>
+      <p class="mt-1"><b>Funksiyalar:</b> <span id="publishFeatures">—</span></p>
+    </div>
+    <div class="mt-5 flex gap-2">
+      <button onclick="closePublish(); tryOpenPreview()" class="flex-1 rounded-lg border py-2.5 text-sm font-medium">👁 Bax</button>
+      <button onclick="closePublish()" class="flex-1 rounded-lg bg-rose-600 py-2.5 text-sm font-semibold text-white">Bağla</button>
+    </div>
+    <p class="mt-3 text-[11px] text-gray-400">Demo: link real deyil. Real layihədə Next.js + PostgreSQL.</p>
+  </div>
+</div>
+
+<style>.ip{width:100%;border:1px solid #e5e7eb;border-radius:.6rem;padding:.5rem .7rem;font-size:.875rem;outline:none}.ip:focus{border-color:#f43f5e;box-shadow:0 0 0 3px rgba(244,63,94,.15)}</style>
+
+<script>
+/* Site.content prototipi — ARCHITECTURE.md §7.4 */
+const state = {
+  version: 1,
+  theme: 'romantic',
+  plan: 'free',
+  partnerA: 'Rauf',
+  partnerB: 'Rauf',
+  startDate: '2021-09-14',
+  urlStyle: 'path',
+  password: '',
+  musicTrack: 'ambient-1',
+  galleryLayout: 'grid',
+  gallery: [
+    'https://picsum.photos/seed/lg1/500/500','https://picsum.photos/seed/lg2/500/500',
+    'https://picsum.photos/seed/lg3/500/500','https://picsum.photos/seed/lg4/500/500',
+    'https://picsum.photos/seed/lg5/500/500','https://picsum.photos/seed/lg6/500/500',
+  ],
+  cover: 'https://picsum.photos/seed/lgcover/900/1200',
+  videoUrl: '',
+  videoPoster: 'https://picsum.photos/seed/lgvid/800/450',
+  map: { lat: 40.4093, lng: 49.8671, label: 'Bakı — İlk görüş' },
+  timeline: [
+    { date: '14 Sentyabr 2021', title: 'İlk tanışlıq', desc: 'Hər şey bir baxışla başladı.' },
+    { date: '14 Fevral 2023', title: 'Sevgililər günü', desc: 'Unudulmaz bir gecə.' },
+  ],
+};
+
+const THEMES = [
+  { id:'romantic', name:'Romantik', sw:'#e11d48' },
+  { id:'minimal', name:'Minimal', sw:'#111827' },
+  { id:'premium', name:'Premium', sw:'#d4af37' },
+  { id:'vintage', name:'Vintage', sw:'#8b4513' },
+  { id:'anime', name:'Anime', sw:'#ec4899' },
+  { id:'travel', name:'Travel', sw:'#059669' },
+  { id:'birthday', name:'Ad Günü', sw:'#f59e0b' },
+  { id:'engagement', name:'Nişan', sw:'#be185d' },
+  { id:'wedding', name:'Toy', sw:'#78716c' },
+  { id:'kdrama', name:'K-Drama', sw:'#ff6f9c' },
+  { id:'dark', name:'Dark Elegant', sw:'#d4af37' },
+];
+
+const PLAN_LIMITS = {
+  free:     { maxPhotos: 5,  music: false, qr: false, ai: false, watermark: true,  label: 'Free' },
+  standard: { maxPhotos: 30, music: true,  qr: true,  ai: false, watermark: false, label: 'Standard' },
+  premium:  { maxPhotos: 99, music: true,  qr: true,  ai: true,  watermark: false, label: 'Premium' },
+  custom:   { maxPhotos: 99, music: true,  qr: true,  ai: true,  watermark: false, label: 'Custom' },
+};
+
+const $ = (id) => document.getElementById(id);
+
+function setPlan(p) {
+  state.plan = p;
+  $('planSelect').value = p;
+  const lim = PLAN_LIMITS[p];
+  $('photoLimitHint').textContent = `Max ${lim.maxPhotos} şəkil · Musiqi: ${lim.music?'bəli':'xeyr'} · QR: ${lim.qr?'bəli':'xeyr'}`;
+  $('aiHint').textContent = lim.ai ? 'AI funksiyaları aktiv (mock).' : 'AI yalnız Premium/Custom planında.';
+  while (state.gallery.length > lim.maxPhotos) state.gallery.pop();
+  renderGallery(); renderGalleryEditor();
+}
+
+function applyTheme() { $('canvas').className = 'overflow-hidden theme-' + state.theme; }
+
+function renderThemeButtons() {
+  $('themeButtons').innerHTML = THEMES.map(t => `
+    <button type="button" onclick="state.theme='${t.id}';applyTheme();renderThemeButtons()"
+      class="flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-medium ${state.theme===t.id?'border-rose-500 bg-rose-50':'border-gray-200'}">
+      <span class="h-3 w-3 rounded-full shrink-0" style="background:${t.sw}"></span>${t.name}
+    </button>`).join('');
+}
+
+function renderNames() { $('coverNames').textContent = `${state.partnerA} ❤ ${state.partnerB}`; }
+function renderCover() { $('coverImg').src = state.cover; }
+
+function renderStartDate() {
+  const d = new Date(state.startDate);
+  $('startDateLabel').textContent = d.toLocaleDateString('az-AZ', { day:'numeric', month:'long', year:'numeric' });
+}
+
+function renderCounter() {
+  const start = new Date(state.startDate).getTime();
+  const diff = Math.max(0, Date.now() - start);
+  const days = Math.floor(diff / 86400000);
+  $('dayPhrase').textContent = `Münasibətimizin ${days + 1}-ci günü`;
+  const hours = Math.floor(diff / 3600000) % 24;
+  const mins = Math.floor(diff / 60000) % 60;
+  const secs = Math.floor(diff / 1000) % 60;
+  const cell = (n,l) => `<div class="flex flex-col items-center"><span class="c-display c-accent text-2xl font-bold sm:text-3xl">${n}</span><span class="c-muted text-[10px] uppercase">${l}</span></div>`;
+  $('counter').innerHTML = [cell(days,'gün'),cell(hours,'saat'),cell(mins,'dəq'),cell(secs,'san')].join('<span class="c-muted">:</span>');
+}
+
+function renderGallery() {
+  const grid = $('gallery'), slides = $('gallerySlides');
+  if (state.galleryLayout === 'slide') {
+    grid.classList.add('hidden'); slides.classList.remove('hidden');
+    slides.innerHTML = state.gallery.map((src,i)=>`
+      <div class="gal-item ${i===0?'active':''}"><img src="${src}" class="h-full w-full object-cover" alt=""/></div>`).join('');
+    if (!slides._slideTimer && state.gallery.length > 1) {
+      let idx = 0;
+      slides._slideTimer = setInterval(()=>{
+        idx = (idx+1) % state.gallery.length;
+        slides.querySelectorAll('.gal-item').forEach((el,j)=>el.classList.toggle('active', j===idx));
+      }, 3500);
+    }
+  } else {
+    slides.classList.add('hidden'); grid.classList.remove('hidden');
+    grid.innerHTML = state.gallery.map((src,i)=>`
+      <div class="slot slot-img relative aspect-square overflow-hidden rounded-lg" onclick="replaceGalleryPhoto(${i})">
+        <img src="${src}" class="h-full w-full object-cover" alt=""/>
+      </div>`).join('');
+  }
+}
+
+function renderGalleryEditor() {
+  $('galleryEditor').innerHTML = state.gallery.map((src,i)=>`
+    <div class="relative aspect-square overflow-hidden rounded-lg">
+      <img src="${src}" class="h-full w-full object-cover"/>
+      <button type="button" onclick="removeGalleryPhoto(${i})" class="absolute right-0.5 top-0.5 h-5 w-5 rounded-full bg-black/60 text-xs text-white">×</button>
+    </div>`).join('');
+}
+
+function renderVideo() {
+  const v = $('videoEl'), ph = $('videoPlaceholder');
+  if (state.videoUrl) {
+    v.src = state.videoUrl; v.poster = state.videoPoster;
+    v.classList.remove('hidden'); ph.classList.add('hidden');
+  } else {
+    v.classList.add('hidden'); ph.classList.remove('hidden');
+    v.removeAttribute('src');
+  }
+}
+
+function renderMap() {
+  $('mapLabel').textContent = state.map.label;
+  const { lat, lng } = state.map;
+  const pad = 0.05;
+  $('mapFrame').src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng-pad}%2C${lat-pad}%2C${lng+pad}%2C${lat+pad}&layer=mapnik&marker=${lat}%2C${lng}`;
+}
+
+function renderTimeline() {
+  $('timeline').innerHTML = state.timeline.map(e=>`
+    <div class="relative">
+      <span class="absolute -left-[34px] top-1 h-3 w-3 rounded-full" style="background:var(--accent)"></span>
+      <p class="c-accent text-xs font-semibold">${e.date}</p>
+      <p class="c-display text-lg">${e.title}</p>
+      <p class="c-muted text-sm">${e.desc}</p>
+    </div>`).join('');
+}
+
+function renderTimelineEditor() {
+  $('timelineEditor').innerHTML = state.timeline.map((e,i)=>`
+    <div class="rounded border border-gray-100 bg-gray-50 p-2 text-xs">
+      <button type="button" onclick="removeEvent(${i})" class="float-right text-gray-400">sil</button>
+      <input class="ip mt-1" value="${e.date}" oninput="state.timeline[${i}].date=this.value;renderTimeline()"/>
+      <input class="ip mt-1" value="${e.title}" oninput="state.timeline[${i}].title=this.value;renderTimeline()"/>
+      <input class="ip mt-1" value="${e.desc}" oninput="state.timeline[${i}].desc=this.value;renderTimeline()"/>
+    </div>`).join('');
+}
+
+function renderAll() {
+  applyTheme(); renderThemeButtons(); renderNames(); renderCover();
+  renderStartDate(); renderCounter(); renderGallery(); renderGalleryEditor();
+  renderTimeline(); renderTimelineEditor(); renderVideo(); renderMap();
+  setPlan(state.plan);
+}
+
+function fileToUrl(file, cb){ const r=new FileReader(); r.onload=()=>cb(r.result); r.readAsDataURL(file); }
+function uploadCover(input){ if(input.files[0]) fileToUrl(input.files[0], u=>{ state.cover=u; renderCover(); }); }
+function addGalleryPhotos(input) {
+  const lim = PLAN_LIMITS[state.plan].maxPhotos;
+  [...input.files].forEach(f=> fileToUrl(f, u=>{
+    if (state.gallery.length < lim) { state.gallery.push(u); renderGallery(); renderGalleryEditor(); }
+  }));
+  input.value='';
+}
+function removeGalleryPhoto(i){ state.gallery.splice(i,1); renderGallery(); renderGalleryEditor(); }
+function replaceGalleryPhoto(i){
+  if(!document.body.classList.contains('mode-edit')) return;
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>{ if(inp.files[0]) fileToUrl(inp.files[0], u=>{ state.gallery[i]=u; renderGallery(); renderGalleryEditor(); }); };
+  inp.click();
+}
+function pickVideo() {
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='video/*';
+  inp.onchange=()=>{ if(inp.files[0]) fileToUrl(inp.files[0], u=>{ state.videoUrl=u; renderVideo(); }); };
+  inp.click();
+}
+function addEvent(){ state.timeline.push({date:'Yeni tarix',title:'Yeni xatirə',desc:'...'}); renderTimeline(); renderTimelineEditor(); }
+function removeEvent(i){ state.timeline.splice(i,1); renderTimeline(); renderTimelineEditor(); }
+
+function slugify(s){ return s.toString().toLowerCase().trim()
+  .replace(/ə/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ç/g,'c').replace(/ş/g,'s').replace(/ğ/g,'g')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+
+function getPublishUrl() {
+  const a = slugify(state.partnerA), b = slugify(state.partnerB);
+  if (state.urlStyle === 'subdomain') return `${(a+b).replace(/-/g,'')}.lovegift.az`;
+  return `lovegift.az/${a}-${b}`;
+}
+
+function openPublish() {
+  const url = getPublishUrl();
+  const lim = PLAN_LIMITS[state.plan];
+  $('publishLink').textContent = url;
+  $('publishPlan').textContent = lim.label;
+  $('publishFeatures').textContent = [
+    `${state.gallery.length} foto`, lim.music?'musiqi':'', lim.qr?'QR':'', lim.ai?'AI':'', state.password?'parol':''
+  ].filter(Boolean).join(' · ') || '—';
+  if (lim.qr) {
+    $('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent('https://'+url)}`;
+    $('qrImg').classList.remove('opacity-30');
+  } else {
+    $('qrImg').src = ''; $('qrImg').alt = 'QR — Standard+ plan';
+    $('qrImg').classList.add('opacity-30');
+  }
+  $('publishModal').classList.remove('hidden'); $('publishModal').classList.add('flex');
+}
+function closePublish(){ $('publishModal').classList.add('hidden'); $('publishModal').classList.remove('flex'); }
+function copyLink(){ navigator.clipboard?.writeText('https://'+$('publishLink').textContent); }
+
+let passwordOk = false;
+function checkPassword() {
+  if ($('passwordTry').value === state.password) {
+    passwordOk = true;
+    $('passwordModal').classList.add('hidden'); $('passwordModal').classList.remove('flex');
+    $('passwordErr').classList.add('hidden');
+  } else $('passwordErr').classList.remove('hidden');
+}
+
+function togglePreview(on) {
+  document.body.classList.toggle('mode-edit', !on);
+  document.body.classList.toggle('mode-preview', on);
+  document.querySelectorAll('.preview-only').forEach(e=>e.classList.toggle('hidden', !on));
+  const wm = PLAN_LIMITS[state.plan].watermark;
+  $('watermark').classList.toggle('hidden', !on || !wm);
+  if (on) {
+    passwordOk = !state.password;
+    if (state.password) {
+      $('passwordModal').classList.remove('hidden'); $('passwordModal').classList.add('flex');
+      $('passwordTry').value = '';
+    }
+    window.scrollTo(0,0);
+    const lim = PLAN_LIMITS[state.plan];
+    if ($('in-autoplay').checked && lim.music && state.musicTrack !== 'none') playMusic();
+    else stopMusic();
+  } else stopMusic();
+}
+function tryOpenPreview() {
+  if (state.password && !passwordOk) { alert('Əvvəl önizləmədə parolu daxil edin.'); return; }
+  togglePreview(true);
+}
+
+let playing=false;
+function playMusic(){ $('audio').play().then(()=>{playing=true;$('musicBtn').textContent='⏸';}).catch(()=>{}); }
+function stopMusic(){ $('audio').pause(); playing=false; $('musicBtn').textContent='🎵'; }
+function toggleMusic(){ playing?stopMusic():playMusic(); }
+
+function generateAiLetter() {
+  if (!PLAN_LIMITS[state.plan].ai) { alert('AI məktub Premium və Custom planlarındadır.'); return; }
+  const body = `Əziz ${state.partnerB},\n\n${state.startDate} tarixindən bəri hər gün səninlə daha gözəl olur. Bu səhifəni sənin üçün — ${state.partnerA}.\n\nSəni sonsuza qədər sevirəm.`;
+  $('letterBody').textContent = body;
+  alert('AI məktub yaradıldı (mock). Real layihədə: POST /api/ai/letter');
+}
+function generateAiCaptions() {
+  if (!PLAN_LIMITS[state.plan].ai) { alert('AI başlıqlar Premium planındadır.'); return; }
+  $('galleryTitle').textContent = 'Bizim ən gözəl anlarımız ✨';
+  alert('AI foto başlıqları tətbiq olundu (mock).');
+}
+
+function bindInput(id, key, after) {
+  const el = $(id);
+  el.value = state[key] ?? '';
+  el.addEventListener('input', ()=>{ state[key]=el.value; after && after(); });
+}
+bindInput('in-partnerA','partnerA', renderNames);
+bindInput('in-partnerB','partnerB', renderNames);
+bindInput('in-startDate','startDate', ()=>{ renderStartDate(); renderCounter(); });
+bindInput('in-password','password');
+bindInput('in-mapLabel', null);
+$('in-mapLabel').addEventListener('input', function(){ state.map.label=this.value; renderMap(); });
+$('in-mapLat').value = state.map.lat;
+$('in-mapLng').value = state.map.lng;
+$('in-mapLat').addEventListener('input', function(){ state.map.lat=+this.value; renderMap(); });
+$('in-mapLng').addEventListener('input', function(){ state.map.lng=+this.value; renderMap(); });
+$('in-music').addEventListener('change', function(){ state.musicTrack=this.value; });
+$('galleryLayout').value = state.galleryLayout;
+
+document.querySelectorAll('.slot').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    if(!document.body.classList.contains('mode-edit')) return;
+    document.querySelectorAll('.slot.selected').forEach(s=>s.classList.remove('selected'));
+    el.classList.add('selected');
+  });
+});
+
+/* Export state (developer console) */
+window.exportSiteContent = () => JSON.stringify({
+  version: state.version,
+  theme: state.theme,
+  plan: state.plan,
+  couple: { partnerA: state.partnerA, partnerB: state.partnerB, startDate: state.startDate },
+  music: { trackId: state.musicTrack, autoplay: $('in-autoplay').checked },
+  settings: { password: state.password || null, urlStyle: state.urlStyle, showWatermark: PLAN_LIMITS[state.plan].watermark },
+  blocks: [
+    { id:'cover', type:'hero', data:{ kicker:$('coverKicker').textContent, title:$('coverTitle').textContent, image: state.cover }},
+    { id:'counter', type:'counter', data:{} },
+    { id:'letter', type:'letter', data:{ title:$('letterTitle').textContent, body:$('letterBody').textContent }},
+    { id:'gallery', type:'gallery', data:{ title:$('galleryTitle').textContent, layout: state.galleryLayout, images: state.gallery }},
+    { id:'video', type:'video', data:{ title:$('videoTitle').textContent, url: state.videoUrl, poster: state.videoPoster }},
+    { id:'timeline', type:'timeline', data:{ title:$('timelineTitle').textContent, events: state.timeline }},
+    { id:'map', type:'map', data: state.map },
+    { id:'final', type:'text', data:{ message: $('finalMessage').textContent }},
+  ]
+}, null, 2);
+
+renderAll();
+setInterval(renderCounter, 1000);
+console.info('LoveGift prototip: window.exportSiteContent() — Site.content JSON');
+</script>
+</body>
+</html>

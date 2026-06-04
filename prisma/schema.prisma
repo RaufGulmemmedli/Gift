@@ -1,0 +1,101 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sites     Site[]
+  templates TemplateInstance[]
+}
+
+model TemplateType {
+  id          String   @id @default(cuid())
+  name        String   @unique // "romantic", "minimal", "premium", etc.
+  description String
+  thumbnail   String?  // URL to preview image
+  structure   Json     // Template layout structure
+  createdAt   DateTime @default(now())
+}
+
+model Site {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  templateId  String
+  templateType TemplateType @relation(fields: [templateId], references: [id])
+
+  siteUsername String  @unique // "rauf-rauf" for rauf-rauf.lovegift.az
+  siteUrl     String  @unique  // "lovegift.az/rauf-rauf"
+
+  title       String   // "Rauf & Rauf"
+  description String?
+  password    String?  // Optional password protection
+  isPublished Boolean @default(false)
+
+  // Metadata
+  anniversaryDate DateTime?
+  coverImageUrl   String?
+  musicUrl        String?
+
+  // Dynamic content - stored as JSON
+  content     Json     @default("{}")
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model TemplateInstance {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  siteId    String   @unique
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  // Editable content blocks
+  blocks    ContentBlock[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContentBlock {
+  id        String   @id @default(cuid())
+  instanceId String
+  instance  TemplateInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  blockId   String   // "gallery-1", "letter-1", "timeline-1"
+  blockType String   // "gallery", "text", "video", "letter", "timeline", "music"
+
+  // Different content types
+  textContent String?
+  imageUrl    String?
+  videoUrl    String?
+
+  // Gallery specific
+  images    Json?    // Array of image URLs
+
+  // Timeline specific
+  events    Json?    // Array of {date, title, description}
+
+  metadata  Json?    // Additional metadata
+  order     Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

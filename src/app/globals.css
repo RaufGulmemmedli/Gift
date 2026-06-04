@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 255 255 255;
+  --foreground: 17 24 39;
+  --rose: 244 63 94;
+  --rose-light: 254 242 242;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 17 24 39;
+    --foreground: 243 244 246;
+    --rose-light: 28 25 23;
+  }
+}
+
+* {
+  @apply border-rose-200 dark:border-rose-900/30;
+}
+
+body {
+  @apply bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+/* Template editor styles */
+.editable-block {
+  @apply relative cursor-pointer rounded-lg border-2 border-dashed border-rose-300/50 p-4 transition hover:border-rose-500;
+}
+
+.editable-block.active {
+  @apply border-rose-500 bg-rose-50/30 shadow-lg shadow-rose-200/50 dark:bg-rose-900/10;
+}
+
+.editable-block-handle {
+  @apply absolute -top-8 right-0 flex gap-1;
+}
+
+.btn-sm {
+  @apply rounded-lg px-3 py-1.5 text-sm font-medium transition;
+}
+
+.btn-primary {
+  @apply bg-rose-600 text-white hover:bg-rose-700;
+}
+
+.btn-secondary {
+  @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300;
+}
+
+.btn-outline {
+  @apply border-2 border-rose-600 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #e5d4da;
+  border-radius: 4px;
+}
