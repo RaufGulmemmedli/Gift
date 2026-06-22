@@ -58,6 +58,8 @@ export function createDefaultContent(
   const theme = getThemeFromTemplateId(templateId);
   const layout = getLayoutFromTemplateId(templateId);
 
+  const isBirthday = theme === "birthday";
+
   return {
     version: 1,
     theme,
@@ -69,13 +71,15 @@ export function createDefaultContent(
       startDate: "2021-09-14",
     },
     cover: {
-      kicker: "SEVGİ HEKAYƏMİZ",
-      title: "Sənə, sevgilim",
+      kicker: isBirthday ? "✦ Bu gün sənin günündür ✦" : "SEVGİ HEKAYƏMİZ",
+      title: isBirthday ? "Ad günün mübarək" : "Sənə, sevgilim",
       image: "https://picsum.photos/seed/lgcover/900/1200",
     },
     letter: {
-      title: "Sənə bir neçə söz...",
-      body: "Səninlə keçən hər an bir xatirəyə çevrilir. Bu səhifəni sənin üçün yaratdım. Səni sevirəm.",
+      title: isBirthday ? "Ad günü arzularım" : "Sənə bir neçə söz...",
+      body: isBirthday
+        ? "Bu gün sən dünyaya gəldin və mənim dünyam gözəlləşdi. Yaşın, gülüşün və sevgin həmişə artsın. Ad günün mübarək, sevgilim."
+        : "Səninlə keçən hər an bir xatirəyə çevrilir. Bu səhifəni sənin üçün yaratdım. Səni sevirəm.",
     },
     gallery: {
       title: "Anlarımız",

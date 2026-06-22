@@ -126,11 +126,14 @@ export const TEMPLATES: AppTemplate[] = [
     name: "Travel Macəra",
     category: "travel",
     theme: "travel",
-    layout: "classic",
+    layout: "travel-postcard",
     blocks: [
       { id: "cover", type: "title", label: "Örtük", editable: true },
-      { id: "map", type: "map", label: "Xəritə", editable: true },
+      { id: "counter", type: "counter", label: "Sayğac", editable: true },
+      { id: "letter", type: "letter", label: "Məktub", editable: true },
       { id: "gallery", type: "gallery", label: "Səyahət", editable: true },
+      { id: "timeline", type: "timeline", label: "Mərhələlər", editable: true },
+      { id: "map", type: "map", label: "Xəritə", editable: true },
     ],
   },
   {
@@ -138,11 +141,13 @@ export const TEMPLATES: AppTemplate[] = [
     name: "Ad Günü",
     category: "birthday",
     theme: "birthday",
-    layout: "romantic-soft",
+    layout: "birthday-cake",
     blocks: [
       { id: "cover", type: "title", label: "Örtük", editable: true },
-      { id: "letter", type: "letter", label: "Təbrik", editable: true },
+      { id: "counter", type: "counter", label: "Tort & Sayğac", editable: true },
       { id: "gallery", type: "gallery", label: "Anlar", editable: true },
+      { id: "letter", type: "letter", label: "Təbrik", editable: true },
+      { id: "timeline", type: "timeline", label: "Mərhələlər", editable: true },
     ],
   },
   {

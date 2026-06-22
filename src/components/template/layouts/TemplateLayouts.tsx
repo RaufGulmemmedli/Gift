@@ -160,6 +160,8 @@ export function DarkGlassLayout({ ctx }: { ctx: SiteRenderContext }) {
 }
 
 import type { LayoutId } from "@/lib/layouts";
+import { TravelPostcardLayout } from "@/components/template/layouts/TravelPostcardLayout";
+import { BirthdayCakeLayout } from "@/components/template/layouts/BirthdayCakeLayout";
 
 export const LAYOUT_COMPONENTS: Record<LayoutId, LayoutComponent> = {
   classic: ClassicLayout,
@@ -172,4 +174,6 @@ export const LAYOUT_COMPONENTS: Record<LayoutId, LayoutComponent> = {
   "kdrama-dream": KdramaDreamLayout,
   "vintage-paper": VintagePaperLayout,
   "dark-glass": DarkGlassLayout,
+  "travel-postcard": TravelPostcardLayout,
+  "birthday-cake": BirthdayCakeLayout,
 };

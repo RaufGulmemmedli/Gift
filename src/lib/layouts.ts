@@ -10,6 +10,8 @@ export type LayoutId =
   | "kdrama-dream"
   | "vintage-paper"
   | "dark-glass"
+  | "travel-postcard"
+  | "birthday-cake"
   | "romantic-soft";
 
 export interface LayoutMeta {
@@ -80,6 +82,18 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     description: "Şüşə effektli kartlar",
     tier: "free",
   },
+  "travel-postcard": {
+    id: "travel-postcard",
+    name: "Travel Poçt Kartı",
+    description: "Vintage səyahət, polaroid və marşrut xəritəsi",
+    tier: "free",
+  },
+  "birthday-cake": {
+    id: "birthday-cake",
+    name: "Ad Günü Tort",
+    description: "Şən tort, şarlar, konfeti və qızıl ton",
+    tier: "free",
+  },
 };
 
 export function getLayoutFromTemplateId(templateId: string): LayoutId {
@@ -94,6 +108,8 @@ export function getLayoutFromTemplateId(templateId: string): LayoutId {
   if (templateId.includes("minimal")) return "minimal-clean";
   if (templateId.includes("kdrama")) return "kdrama-dream";
   if (templateId.includes("vintage")) return "vintage-paper";
+  if (templateId.includes("travel")) return "travel-postcard";
+  if (templateId.includes("birthday")) return "birthday-cake";
   if (templateId.includes("dark")) return "dark-glass";
   if (templateId.includes("romantic")) return "romantic-soft";
   return "classic";
