@@ -1,31 +1,50 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Suspense, useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { TEMPLATES, getPremiumTemplates } from "@/lib/templates";
+import { useRouter, useSearchParams } from "next/navigation";
+import { TEMPLATES, getTemplatesByGroup } from "@/lib/templates";
 import { LAYOUTS } from "@/lib/layouts";
+import { CATEGORIES, type CategoryId } from "@/lib/categories";
 import LoveSiteView from "@/components/template/LoveSiteView";
 import {
   createDefaultContent,
   type SiteContent,
 } from "@/lib/site-content";
 
-export default function TemplatesPage() {
+function TemplatesInner() {
   const router = useRouter();
-  const [selectedTemplate, setSelectedTemplate] = useState<string>("premium-luxury");
+  const searchParams = useSearchParams();
+  const initialCategory = (searchParams.get("category") as CategoryId) || "love";
+
+  const [activeCategory, setActiveCategory] = useState<CategoryId>(
+    CATEGORIES.some((c) => c.id === initialCategory) ? initialCategory : "love"
+  );
+
+  const categoryTemplates = useMemo(
+    () => getTemplatesByGroup(activeCategory),
+    [activeCategory]
+  );
+
+  const [selectedTemplate, setSelectedTemplate] = useState<string>(
+    categoryTemplates[0]?.id || TEMPLATES[0].id
+  );
   const [siteUsername, setSiteUsername] = useState("");
   const [siteName, setSiteName] = useState("Rauf & Rauf");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const previewContent: SiteContent = useMemo(() => {
-    const id = selectedTemplate || "romantic-1";
-    return createDefaultContent(id, siteName || "Rauf & Rauf");
-  }, [selectedTemplate, siteName]);
+  // Kateqoriya dəyişəndə ilk şablonu seç
+  useEffect(() => {
+    if (categoryTemplates.length > 0) {
+      setSelectedTemplate(categoryTemplates[0].id);
+    }
+  }, [categoryTemplates]);
 
-  const premium = getPremiumTemplates();
-  const standard = TEMPLATES.filter((t) => t.category !== "premium");
+  const previewContent: SiteContent = useMemo(() => {
+    const id = selectedTemplate || categoryTemplates[0]?.id || "love-minimal-heart";
+    return createDefaultContent(id, siteName || "Rauf & Rauf");
+  }, [selectedTemplate, siteName, categoryTemplates]);
 
   const handleCreateSite = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +89,7 @@ export default function TemplatesPage() {
   const renderCard = (template: (typeof TEMPLATES)[0]) => {
     const selected = selectedTemplate === template.id;
     const layoutMeta = LAYOUTS[template.layout];
+    const isPremium = layoutMeta?.tier === "premium";
     return (
       <button
         key={template.id}
@@ -85,13 +105,13 @@ export default function TemplatesPage() {
           <div className="pointer-events-none absolute inset-0 origin-top-left scale-[0.32]">
             <div className="w-[600px]">
               <LoveSiteView
-                content={createDefaultContent(template.id, "Ad & Ad")}
+                content={createDefaultContent(template.id, "Aysel & Tural")}
                 editable={false}
                 compact
               />
             </div>
           </div>
-          {template.category === "premium" && (
+          {isPremium && (
             <span className="absolute right-2 top-2 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
               PREMIUM
             </span>
@@ -118,20 +138,55 @@ export default function TemplatesPage() {
         </div>
       </div>
 
+      {/* Kateqoriya tabları */}
+      <div className="border-b border-rose-100 bg-white/70 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-2">
+          {CATEGORIES.map((cat) => {
+            const count = getTemplatesByGroup(cat.id).length;
+            const active = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
+                  active
+                    ? "border-rose-500 bg-rose-500 text-white shadow"
+                    : "border-gray-200 bg-white text-gray-700 hover:border-rose-300"
+                }`}
+              >
+                <span>{cat.icon}</span>
+                {cat.name}
+                <span
+                  className={`rounded-full px-1.5 text-[10px] ${
+                    active ? "bg-white/25" : "bg-gray-100 text-gray-500"
+                  }`}
+                >
+                  {count || "—"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-6">
-          <section>
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-amber-800">
-              ✦ Premium dizaynlar
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">{premium.map(renderCard)}</div>
-          </section>
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-gray-700">
-              Digər şablonlar
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">{standard.map(renderCard)}</div>
-          </section>
+          {categoryTemplates.length > 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {categoryTemplates.map(renderCard)}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-rose-200 bg-white/60 p-10 text-center">
+              <p className="text-3xl">🛠️</p>
+              <p className="mt-3 font-semibold text-gray-900">
+                Bu kateqoriya tezliklə
+              </p>
+              <p className="mt-1 text-sm text-gray-500">
+                Bu kateqoriya üçün şablonlar hazırlanır.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-4">
@@ -193,7 +248,7 @@ export default function TemplatesPage() {
               </p>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || categoryTemplates.length === 0}
                 className="btn-primary w-full py-2.5 text-sm font-semibold disabled:opacity-50"
               >
                 {loading ? "Yaradılır..." : "Redaktora keç →"}
@@ -203,5 +258,19 @@ export default function TemplatesPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function TemplatesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-rose-50">
+          <p className="text-gray-600">Yüklənir...</p>
+        </div>
+      }
+    >
+      <TemplatesInner />
+    </Suspense>
   );
 }

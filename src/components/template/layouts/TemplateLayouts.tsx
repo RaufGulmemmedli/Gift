@@ -162,6 +162,34 @@ export function DarkGlassLayout({ ctx }: { ctx: SiteRenderContext }) {
 import type { LayoutId } from "@/lib/layouts";
 import { TravelPostcardLayout } from "@/components/template/layouts/TravelPostcardLayout";
 import { BirthdayCakeLayout } from "@/components/template/layouts/BirthdayCakeLayout";
+import { MinimalHeartLayout } from "@/components/template/layouts/MinimalHeartLayout";
+import { DarkElegantLayout } from "@/components/template/layouts/DarkElegantLayout";
+import { KdramaCinematicLayout } from "@/components/template/layouts/KdramaCinematicLayout";
+import { PolaroidLayout } from "@/components/template/layouts/PolaroidLayout";
+import { PremiumJournalLayout } from "@/components/template/layouts/PremiumJournalLayout";
+import { HolidayNewYearLayout } from "@/components/template/layouts/HolidayNewYearLayout";
+import { HolidayNovruzLayout } from "@/components/template/layouts/HolidayNovruzLayout";
+import { HolidayRamazanLayout } from "@/components/template/layouts/HolidayRamazanLayout";
+import { HolidayMissYouLayout } from "@/components/template/layouts/HolidayMissYouLayout";
+import { HolidayTeamLayout } from "@/components/template/layouts/HolidayTeamLayout";
+import { BirthdayBalloonsLayout } from "@/components/template/layouts/BirthdayBalloonsLayout";
+import { BirthdayAnnounceLayout } from "@/components/template/layouts/BirthdayAnnounceLayout";
+import { BirthdayJubileeLayout } from "@/components/template/layouts/BirthdayJubileeLayout";
+import { BirthdayNeonLayout } from "@/components/template/layouts/BirthdayNeonLayout";
+import { BirthdayKidsLayout } from "@/components/template/layouts/BirthdayKidsLayout";
+import { BabyExpectingLayout } from "@/components/template/layouts/BabyExpectingLayout";
+import { BabyGenderLayout } from "@/components/template/layouts/BabyGenderLayout";
+import { BabyAlbumLayout } from "@/components/template/layouts/BabyAlbumLayout";
+import { BabyParentsLayout } from "@/components/template/layouts/BabyParentsLayout";
+import { BabyTreeLayout } from "@/components/template/layouts/BabyTreeLayout";
+import { WeddingSaveDateLayout } from "@/components/template/layouts/WeddingSaveDateLayout";
+import { WeddingClassicLayout } from "@/components/template/layouts/WeddingClassicLayout";
+import { WeddingMinimalLayout } from "@/components/template/layouts/WeddingMinimalLayout";
+import { WeddingBotanicalLayout } from "@/components/template/layouts/WeddingBotanicalLayout";
+import { WeddingRoyalLayout } from "@/components/template/layouts/WeddingRoyalLayout";
+import { WeddingEngagementLayout } from "@/components/template/layouts/WeddingEngagementLayout";
+import { WeddingRsvpLayout } from "@/components/template/layouts/WeddingRsvpLayout";
+import { WeddingLoveStoryLayout } from "@/components/template/layouts/WeddingLoveStoryLayout";
 
 export const LAYOUT_COMPONENTS: Record<LayoutId, LayoutComponent> = {
   classic: ClassicLayout,
@@ -176,4 +204,32 @@ export const LAYOUT_COMPONENTS: Record<LayoutId, LayoutComponent> = {
   "dark-glass": DarkGlassLayout,
   "travel-postcard": TravelPostcardLayout,
   "birthday-cake": BirthdayCakeLayout,
+  "minimal-heart": MinimalHeartLayout,
+  "dark-elegant": DarkElegantLayout,
+  "kdrama-cinematic": KdramaCinematicLayout,
+  "polaroid-wall": PolaroidLayout,
+  "premium-journal": PremiumJournalLayout,
+  "holiday-newyear": HolidayNewYearLayout,
+  "holiday-novruz": HolidayNovruzLayout,
+  "holiday-ramazan": HolidayRamazanLayout,
+  "holiday-missyou": HolidayMissYouLayout,
+  "holiday-team": HolidayTeamLayout,
+  "bd-balloons": BirthdayBalloonsLayout,
+  "bd-announce": BirthdayAnnounceLayout,
+  "bd-jubilee": BirthdayJubileeLayout,
+  "bd-neon": BirthdayNeonLayout,
+  "bd-kids": BirthdayKidsLayout,
+  "baby-expecting": BabyExpectingLayout,
+  "baby-gender": BabyGenderLayout,
+  "baby-album": BabyAlbumLayout,
+  "baby-parents": BabyParentsLayout,
+  "baby-tree": BabyTreeLayout,
+  "wed-savedate": WeddingSaveDateLayout,
+  "wed-classic": WeddingClassicLayout,
+  "wed-minimal": WeddingMinimalLayout,
+  "wed-botanical": WeddingBotanicalLayout,
+  "wed-royal": WeddingRoyalLayout,
+  "wed-engagement": WeddingEngagementLayout,
+  "wed-rsvp": WeddingRsvpLayout,
+  "wed-lovestory": WeddingLoveStoryLayout,
 };

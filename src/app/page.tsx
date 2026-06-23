@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { CATEGORIES } from "@/lib/categories";
+import { countTemplatesByGroup } from "@/lib/templates";
 
 const serif = "var(--font-display), Georgia, serif";
 
@@ -62,14 +64,10 @@ const features = [
   { icon: "⚿", bg: "linear-gradient(140deg,#f7e2c2,#eccb95)", color: "#9a6f1f", title: "Parol qoruması", desc: "Səhifəyə yalnız xüsusi şəxslərin baxmasını təmin edin." },
 ];
 
-const categories = [
-  { icon: "💝", name: "Sevgi & Münasibət", desc: "Sevgiliyə, ildönümünə", count: "4 şablon", color: "#9d1b3d", bg: "linear-gradient(155deg,#f78fae,#d61f55)", shadow: "rgba(214,31,85,0.6)" },
-  { icon: "🎂", name: "Doğum & Ad Günü", desc: "Yaş təbriki, sürpriz", count: "1 şablon", color: "#9a6f1f", bg: "linear-gradient(155deg,#f7c98e,#d99a3a)", shadow: "rgba(217,154,58,0.6)" },
-  { icon: "👶", name: "Körpə & Ailə", desc: "Hamiləlik, ailə bayramları", count: "2 şablon", color: "#3a5bb0", bg: "linear-gradient(155deg,#a8c5f3,#5a7ad9)", shadow: "rgba(90,122,217,0.6)" },
-  { icon: "💍", name: "Toy & Nişan", desc: "Mərasim dəvətləri, RSVP", count: "1 şablon", color: "#2f8f63", bg: "linear-gradient(155deg,#7accb6,#3f9b78)", shadow: "rgba(63,155,120,0.6)" },
-  { icon: "🎉", name: "Bayram & Tədbir", desc: "Yeni il, iş, sürpriz", count: "3 şablon", color: "#7a4fc4", bg: "linear-gradient(155deg,#9be0a8,#3f9b78)", shadow: "rgba(63,155,120,0.6)" },
-  { icon: "✈️", name: "Travel", desc: "Səyahət, macəra", count: "1 şablon", color: "#2f8f63", bg: "linear-gradient(155deg,#7acccc,#3f8f9b)", shadow: "rgba(63,143,155,0.6)" },
-];
+const categories = CATEGORIES.map((c) => {
+  const n = countTemplatesByGroup(c.id);
+  return { ...c, count: n > 0 ? `${n} şablon` : "tezliklə", available: n > 0 };
+});
 
 const testimonials = [
   { text: "Sevgilimə ildönümü hədiyyəsi üçün yaratdım, çox sadə və gözəl çıxdı. Tam istədiyim kimi oldu.", name: "Nigar A.", city: "Bakı", initial: "N", av: "linear-gradient(135deg,#f3a8be,#d9436a)" },
@@ -165,38 +163,81 @@ export default function Home() {
         {/* PHONE MOCKUP */}
         <div className="lg-rise" style={{ position: "relative", maxWidth: 340, margin: "64px auto 0", animationDelay: ".3s" }}>
           <div style={{ position: "absolute", inset: "-14% -8% 4%", background: "radial-gradient(60% 55% at 50% 38%, rgba(217,67,106,0.34), transparent 70%)", filter: "blur(8px)" }} />
-          <div className="lg-phone" style={{ position: "relative", width: 300, margin: "0 auto", padding: 11, borderRadius: 46, background: "linear-gradient(160deg,#2c2024,#191215)", boxShadow: "0 40px 80px -30px rgba(58,28,38,0.7), inset 0 1px 2px rgba(255,255,255,0.12)" }}>
-            <div style={{ position: "absolute", top: 22, left: "50%", transform: "translateX(-50%)", width: 96, height: 26, background: "#191215", borderRadius: "0 0 16px 16px", zIndex: 3 }} />
-            <div style={{ position: "relative", borderRadius: 36, overflow: "hidden", background: "#fff", aspectRatio: "9/18.5" }}>
-              <div style={{ position: "relative", height: "38%", background: "linear-gradient(150deg,#f7a8c0,#d9436a 70%,#9d1b3d)", overflow: "hidden" }}>
-                <div style={{ position: "absolute", inset: 0, background: "radial-gradient(70% 60% at 70% 20%, rgba(255,235,225,0.5), transparent 60%)" }} />
-                <span style={{ position: "absolute", right: 16, bottom: 14, color: "rgba(255,255,255,0.92)", fontSize: 26 }}>♥</span>
+
+          <div className="lg-phone" style={{ position: "relative", width: 300, margin: "0 auto", padding: 12, borderRadius: 52, background: "linear-gradient(160deg,#3a2c30,#171012)", boxShadow: "0 50px 90px -34px rgba(58,28,38,0.75), inset 0 1px 2px rgba(255,255,255,0.16), inset 0 0 0 2px rgba(0,0,0,0.4)" }}>
+            {/* Side buttons */}
+            <div style={{ position: "absolute", left: -3, top: 118, width: 3, height: 30, borderRadius: 3, background: "linear-gradient(180deg,#4a3b3f,#241a1d)" }} />
+            <div style={{ position: "absolute", left: -3, top: 158, width: 3, height: 52, borderRadius: 3, background: "linear-gradient(180deg,#4a3b3f,#241a1d)" }} />
+            <div style={{ position: "absolute", left: -3, top: 222, width: 3, height: 52, borderRadius: 3, background: "linear-gradient(180deg,#4a3b3f,#241a1d)" }} />
+            <div style={{ position: "absolute", right: -3, top: 178, width: 3, height: 70, borderRadius: 3, background: "linear-gradient(180deg,#4a3b3f,#241a1d)" }} />
+
+            <div style={{ position: "relative", borderRadius: 42, overflow: "hidden", background: "#fff", aspectRatio: "9/19", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.06)" }}>
+              {/* Dynamic island */}
+              <div style={{ position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)", width: 86, height: 26, background: "#0c0809", borderRadius: 999, zIndex: 5 }} />
+
+              {/* Status bar */}
+              <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 44, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 22px", zIndex: 4 }}>
+                <span style={{ fontSize: 11, fontWeight: 600, color: "#fff" }}>9:41</span>
+                <span style={{ display: "flex", alignItems: "center", gap: 5, color: "#fff", fontSize: 10 }}>
+                  <span>📶</span>
+                  <span style={{ width: 17, height: 9, borderRadius: 2, border: "1px solid rgba(255,255,255,0.85)", position: "relative", display: "inline-block" }}>
+                    <span style={{ position: "absolute", inset: 1, width: "75%", borderRadius: 1, background: "#fff" }} />
+                  </span>
+                </span>
               </div>
-              <div style={{ padding: "16px 16px 0" }}>
-                <div style={{ fontFamily: serif, fontWeight: 600, fontSize: 22, lineHeight: 1, color: "#2a1c20" }}>Aysel &amp; Tural</div>
-                <div style={{ fontSize: 11, color: "#c12a4f", marginTop: 4, letterSpacing: ".04em" }}>Sevgi hekayəmiz</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 7, marginTop: 13 }}>
-                  {[["482", "GÜN"], ["14", "AY"], ["1", "İL"]].map(([num, label]) => (
-                    <div key={label} style={{ textAlign: "center", padding: "10px 4px", borderRadius: 11, background: "#fdeef2" }}>
-                      <div style={{ fontFamily: serif, fontWeight: 700, fontSize: 19, color: "#c12a4f" }}>{num}</div>
-                      <div style={{ fontSize: 8, letterSpacing: ".14em", color: "#b3909a", marginTop: 2 }}>{label}</div>
+
+              {/* Cover */}
+              <div style={{ position: "relative", height: "34%", background: "linear-gradient(150deg,#f7a8c0,#d9436a 65%,#9d1b3d)", overflow: "hidden" }}>
+                <div style={{ position: "absolute", inset: 0, background: "radial-gradient(70% 60% at 72% 18%, rgba(255,235,225,0.55), transparent 60%)" }} />
+                <span className="lg-float" style={{ position: "absolute", left: 24, top: "46%", color: "rgba(255,255,255,0.55)", fontSize: 11 }}>♥</span>
+                <span style={{ position: "absolute", right: 18, bottom: 16, display: "inline-flex", width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "rgba(255,255,255,0.22)", backdropFilter: "blur(4px)", color: "#fff", fontSize: 16 }}>♥</span>
+              </div>
+
+              {/* Avatar */}
+              <div style={{ position: "relative", marginTop: -28, textAlign: "center", zIndex: 2 }}>
+                <span style={{ display: "inline-flex", width: 58, height: 58, alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "linear-gradient(135deg,#f7c0d2,#d9436a)", border: "3px solid #fff", boxShadow: "0 8px 18px -8px rgba(157,27,61,0.5)", color: "#fff", fontFamily: serif, fontWeight: 700, fontSize: 22 }}>A&amp;T</span>
+              </div>
+
+              <div style={{ padding: "8px 18px 0", textAlign: "center" }}>
+                <div style={{ fontFamily: serif, fontWeight: 600, fontSize: 21, lineHeight: 1.1, color: "#2a1c20" }}>Aysel &amp; Tural</div>
+                <div style={{ fontSize: 10.5, color: "#c12a4f", marginTop: 4, letterSpacing: ".06em", textTransform: "uppercase" }}>Sevgi hekayəmiz</div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 7, marginTop: 14 }}>
+                  {[["482", "GÜN"], ["15", "AY"], ["1", "İL"]].map(([num, label]) => (
+                    <div key={label} style={{ textAlign: "center", padding: "9px 4px", borderRadius: 12, background: "#fdeef2", border: "1px solid rgba(193,42,79,0.08)" }}>
+                      <div style={{ fontFamily: serif, fontWeight: 700, fontSize: 18, color: "#c12a4f", lineHeight: 1 }}>{num}</div>
+                      <div style={{ fontSize: 7.5, letterSpacing: ".16em", color: "#b3909a", marginTop: 3 }}>{label}</div>
                     </div>
                   ))}
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 7, marginTop: 9 }}>
-                  <div style={{ aspectRatio: "1", borderRadius: 9, background: "linear-gradient(140deg,#f7d0da,#eeb0c0)" }} />
-                  <div style={{ aspectRatio: "1", borderRadius: 9, background: "linear-gradient(140deg,#f7e2c8,#eccba0)" }} />
-                  <div style={{ aspectRatio: "1", borderRadius: 9, background: "linear-gradient(140deg,#e6d0f0,#cbb0e6)" }} />
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, marginTop: 10 }}>
+                  <div style={{ aspectRatio: "1", borderRadius: 10, background: "linear-gradient(140deg,#f7d0da,#eeb0c0)" }} />
+                  <div style={{ aspectRatio: "1", borderRadius: 10, background: "linear-gradient(140deg,#f7e2c8,#eccba0)" }} />
+                  <div style={{ aspectRatio: "1", borderRadius: 10, background: "linear-gradient(140deg,#e6d0f0,#cbb0e6)" }} />
                 </div>
-                <div style={{ textAlign: "center", marginTop: 13, fontSize: 9, color: "#bfa6ab", letterSpacing: ".03em" }}>lovegift.az/aysel-tural</div>
+
+                {/* Mini music player */}
+                <div style={{ display: "flex", alignItems: "center", gap: 9, marginTop: 11, padding: "8px 10px", borderRadius: 12, background: "#faf3f5", border: "1px solid rgba(42,28,32,0.06)" }}>
+                  <span style={{ display: "inline-flex", flexShrink: 0, width: 26, height: 26, alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "linear-gradient(135deg,#c12a4f,#9d1b3d)", color: "#fff", fontSize: 11 }}>▶</span>
+                  <div style={{ flex: 1, textAlign: "left", minWidth: 0 }}>
+                    <div style={{ fontSize: 9.5, fontWeight: 600, color: "#43323a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Bizim mahnımız</div>
+                    <div style={{ height: 3, marginTop: 4, borderRadius: 3, background: "rgba(193,42,79,0.18)" }}>
+                      <div style={{ width: "42%", height: "100%", borderRadius: 3, background: "#c12a4f" }} />
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ marginTop: 10, fontSize: 8.5, color: "#bfa6ab", letterSpacing: ".04em" }}>lovegift.az/aysel-tural</div>
               </div>
             </div>
           </div>
-          <div className="lg-bob" style={{ position: "absolute", top: "24%", left: -10, display: "flex", alignItems: "center", gap: 8, padding: "9px 13px", background: "#fff", borderRadius: 13, boxShadow: "0 16px 30px -14px rgba(58,28,38,0.4)", fontSize: 12, fontWeight: 500 }}>
+
+          <div className="lg-bob" style={{ position: "absolute", top: "22%", left: -14, display: "flex", alignItems: "center", gap: 8, padding: "9px 13px", background: "#fff", borderRadius: 13, boxShadow: "0 16px 30px -14px rgba(58,28,38,0.4)", fontSize: 12, fontWeight: 500 }}>
             <span style={{ display: "inline-flex", width: 24, height: 24, alignItems: "center", justifyContent: "center", borderRadius: 8, background: "#fdeef2", color: "#c12a4f" }}>♪</span>
             Musiqi əlavə et
           </div>
-          <div className="lg-bob" style={{ position: "absolute", bottom: "18%", right: -6, display: "flex", alignItems: "center", gap: 8, padding: "9px 13px", background: "#fff", borderRadius: 13, boxShadow: "0 16px 30px -14px rgba(58,28,38,0.4)", fontSize: 12, fontWeight: 500, animationDelay: ".8s", animationDuration: "4.6s" }}>
+          <div className="lg-bob" style={{ position: "absolute", bottom: "16%", right: -10, display: "flex", alignItems: "center", gap: 8, padding: "9px 13px", background: "#fff", borderRadius: 13, boxShadow: "0 16px 30px -14px rgba(58,28,38,0.4)", fontSize: 12, fontWeight: 500, animationDelay: ".8s", animationDuration: "4.6s" }}>
             <span style={{ display: "inline-flex", width: 24, height: 24, alignItems: "center", justifyContent: "center", borderRadius: 8, background: "#e8f3ee", color: "#2f8f63" }}>✓</span>
             QR kod hazırdır
           </div>
@@ -273,7 +314,12 @@ export default function Home() {
         <Reveal delay={0.08} style={{ maxWidth: 1000, margin: "54px auto 0" }}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" style={{ gap: 16, textAlign: "left" }}>
             {categories.map((c) => (
-              <div key={c.name} className="lg-card" style={{ display: "flex", alignItems: "center", gap: 16, padding: 18, borderRadius: 18, background: "#fff", border: "1px solid rgba(42,28,32,0.07)", cursor: "pointer" }}>
+              <Link
+                key={c.id}
+                href={c.available ? `/admin/templates?category=${c.id}` : "#templates"}
+                className="lg-card"
+                style={{ display: "flex", alignItems: "center", gap: 16, padding: 18, borderRadius: 18, background: "#fff", border: "1px solid rgba(42,28,32,0.07)", cursor: "pointer", textDecoration: "none", opacity: c.available ? 1 : 0.6 }}
+              >
                 <div style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 14, background: c.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, boxShadow: `0 12px 24px -14px ${c.shadow}` }}>{c.icon}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <h3 style={{ fontFamily: serif, fontWeight: 600, fontSize: 19, margin: 0, color: "#2a1c20" }}>{c.name}</h3>
@@ -282,7 +328,7 @@ export default function Home() {
                   </p>
                 </div>
                 <span style={{ flexShrink: 0, color: "#c9b6bb", fontSize: 18 }}>›</span>
-              </div>
+              </Link>
             ))}
           </div>
         </Reveal>
@@ -314,64 +360,7 @@ export default function Home() {
       </section>
 
       {/* ====================== PRICING ====================== */}
-      <section id="pricing" style={{ position: "relative", padding: sectionPad, textAlign: "center", background: "#fef7f8" }}>
-        <Reveal>
-          <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".34em", color: "#c12a4f", textTransform: "uppercase", marginBottom: 14 }}>Planlar</div>
-          <h2 style={{ fontFamily: serif, fontWeight: 600, fontSize: "clamp(34px,5vw,52px)", margin: 0 }}>Sizə uyğun planı seçin</h2>
-          <p style={{ maxWidth: 460, margin: "16px auto 0", color: "#6f5b60", fontSize: 16, lineHeight: 1.6 }}>İstənilən vaxt planınızı yüksəldə bilərsiniz.</p>
-        </Reveal>
-        <Reveal delay={0.08} style={{ maxWidth: 980, margin: "54px auto 0" }}>
-          <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: 20, alignItems: "start", textAlign: "left" }}>
-            {/* Free */}
-            <div style={{ padding: "32px 28px", borderRadius: 22, background: "#fff", border: "1px solid rgba(42,28,32,0.09)" }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: "#6f5b60" }}>Azad</div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 4, margin: "14px 0 6px" }}>
-                <span style={{ fontFamily: serif, fontWeight: 700, fontSize: 46, lineHeight: 1 }}>0</span>
-                <span style={{ fontSize: 22, color: "#8d767b" }}>₼</span>
-              </div>
-              <div style={{ fontSize: 13.5, color: "#9d1b3d", marginBottom: 22 }}>Sınamaq üçün ideal başlanğıc</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 13, fontSize: 14.5, color: "#5a474c", marginBottom: 26 }}>
-                {["1 sayt", "Məhdud foto (5)", "Platform watermarkı"].map((x) => (
-                  <div key={x} style={{ display: "flex", gap: 10, alignItems: "center" }}><span style={{ color: "#c12a4f" }}>✓</span>{x}</div>
-                ))}
-              </div>
-              <Link href="/auth/signup" className="lg-plan-btn" style={{ display: "block", textAlign: "center", textDecoration: "none", fontSize: 15, fontWeight: 500, color: "#2a1c20", padding: 13, borderRadius: 12, border: "1px solid rgba(42,28,32,0.16)" }}>Pulsuz başla</Link>
-            </div>
-            {/* Standard (popular) */}
-            <div style={{ position: "relative", padding: "34px 28px", borderRadius: 22, background: "#fff", border: "1.5px solid #c12a4f", boxShadow: "0 30px 60px -30px rgba(157,27,61,0.5)", transform: "translateY(-8px)" }}>
-              <div style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", padding: "6px 16px", borderRadius: 999, background: "linear-gradient(135deg,#c12a4f,#9d1b3d)", color: "#fff", fontSize: 12, fontWeight: 600, letterSpacing: ".04em", boxShadow: "0 8px 18px -8px rgba(157,27,61,0.8)" }}>ən populyar</div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: "#c12a4f" }}>Standart</div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 4, margin: "14px 0 6px" }}>
-                <span style={{ fontFamily: serif, fontWeight: 700, fontSize: 46, lineHeight: 1 }}>5–10</span>
-                <span style={{ fontSize: 22, color: "#8d767b" }}>₼</span>
-              </div>
-              <div style={{ fontSize: 13.5, color: "#9d1b3d", marginBottom: 22 }}>Əksər istifadəçilər üçün uyğun</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 13, fontSize: 14.5, color: "#5a474c", marginBottom: 26 }}>
-                {["Çoxlu sayt", "Musiqi əlavə etmə", "QR kod", "Bütün şablonlar"].map((x) => (
-                  <div key={x} style={{ display: "flex", gap: 10, alignItems: "center" }}><span style={{ color: "#c12a4f" }}>✓</span>{x}</div>
-                ))}
-              </div>
-              <Link href="/auth/signup" className="lg-plan-cta" style={{ display: "block", textAlign: "center", textDecoration: "none", fontSize: 15, fontWeight: 500, color: "#fff", padding: 13, borderRadius: 12, background: "linear-gradient(135deg,#c12a4f,#9d1b3d)", boxShadow: "0 12px 26px -10px rgba(157,27,61,0.8)" }}>Standartı seç</Link>
-            </div>
-            {/* Premium */}
-            <div style={{ padding: "32px 28px", borderRadius: 22, background: "#fff", border: "1px solid rgba(42,28,32,0.09)" }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: "#6f5b60" }}>Premium</div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 4, margin: "14px 0 6px" }}>
-                <span style={{ fontFamily: serif, fontWeight: 700, fontSize: 46, lineHeight: 1 }}>20–30</span>
-                <span style={{ fontSize: 22, color: "#8d767b" }}>₼</span>
-              </div>
-              <div style={{ fontSize: 13.5, color: "#9d1b3d", marginBottom: 22 }}>Limitsiz imkanlar və AI</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 13, fontSize: 14.5, color: "#5a474c", marginBottom: 26 }}>
-                {["Limitsiz media", "AI funksiyalar", "Reklamsız", "Premium şablonlar"].map((x) => (
-                  <div key={x} style={{ display: "flex", gap: 10, alignItems: "center" }}><span style={{ color: "#c12a4f" }}>✓</span>{x}</div>
-                ))}
-              </div>
-              <Link href="/auth/signup" className="lg-plan-btn" style={{ display: "block", textAlign: "center", textDecoration: "none", fontSize: 15, fontWeight: 500, color: "#2a1c20", padding: 13, borderRadius: 12, border: "1px solid rgba(42,28,32,0.16)" }}>Premiuma keç</Link>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
+    
       {/* ====================== FAQ ====================== */}
       <section id="faq" style={{ position: "relative", padding: sectionPad, background: "#fdf3ec", borderTop: "1px solid rgba(42,28,32,0.05)" }}>
         <Reveal style={{ textAlign: "center" }}>

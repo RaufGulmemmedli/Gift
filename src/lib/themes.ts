@@ -9,7 +9,9 @@ export type ThemeId =
   | "engagement"
   | "wedding"
   | "kdrama"
-  | "dark";
+  | "dark"
+  | "love-rose"
+  | "love-plum";
 
 export interface ThemeConfig {
   id: ThemeId;
@@ -132,6 +134,26 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     accent: "#d4af37",
     soft: "#1d1822",
     preview: "linear-gradient(135deg,#100c14,#1d1822)",
+  },
+  "love-rose": {
+    id: "love-rose",
+    name: "Rozə Minimal",
+    bg: "#F3E9EC",
+    fg: "#7A2740",
+    muted: "#9E6E7C",
+    accent: "#B25B74",
+    soft: "#EAD8DE",
+    preview: "linear-gradient(135deg,#F7EFF1,#EAD8DE)",
+  },
+  "love-plum": {
+    id: "love-plum",
+    name: "Plum Polaroid",
+    bg: "#241B22",
+    fg: "#FBEFF3",
+    muted: "#B89AA6",
+    accent: "#E8A6BE",
+    soft: "#2E2129",
+    preview: "linear-gradient(135deg,#2E2129,#241B22)",
   },
 };
 

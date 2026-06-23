@@ -12,7 +12,35 @@ export type LayoutId =
   | "dark-glass"
   | "travel-postcard"
   | "birthday-cake"
-  | "romantic-soft";
+  | "romantic-soft"
+  | "minimal-heart"
+  | "dark-elegant"
+  | "kdrama-cinematic"
+  | "polaroid-wall"
+  | "premium-journal"
+  | "holiday-newyear"
+  | "holiday-novruz"
+  | "holiday-ramazan"
+  | "holiday-missyou"
+  | "holiday-team"
+  | "bd-balloons"
+  | "bd-announce"
+  | "bd-jubilee"
+  | "bd-neon"
+  | "bd-kids"
+  | "baby-expecting"
+  | "baby-gender"
+  | "baby-album"
+  | "baby-parents"
+  | "baby-tree"
+  | "wed-savedate"
+  | "wed-classic"
+  | "wed-minimal"
+  | "wed-botanical"
+  | "wed-royal"
+  | "wed-engagement"
+  | "wed-rsvp"
+  | "wed-lovestory";
 
 export interface LayoutMeta {
   id: LayoutId;
@@ -92,6 +120,182 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     id: "birthday-cake",
     name: "Ad Günü Tort",
     description: "Şən tort, şarlar, konfeti və qızıl ton",
+    tier: "free",
+  },
+  "minimal-heart": {
+    id: "minimal-heart",
+    name: "Minimal Ürək",
+    description: "Geniş boşluq, böyük serif, döyünən ürək",
+    tier: "free",
+  },
+  "dark-elegant": {
+    id: "dark-elegant",
+    name: "Dark Elegant",
+    description: "Qızıl çərçivə, monoqram, şüşə kartlar",
+    tier: "premium",
+  },
+  "kdrama-cinematic": {
+    id: "kdrama-cinematic",
+    name: "K-Drama Kino",
+    description: "Letterbox hero, epizodlar, OST",
+    tier: "free",
+  },
+  "polaroid-wall": {
+    id: "polaroid-wall",
+    name: "Polaroid Divar",
+    description: "İşıq çələngi, səpələnmiş polaroidlər, əlyazma",
+    tier: "free",
+  },
+  "premium-journal": {
+    id: "premium-journal",
+    name: "Sevgi Jurnalı",
+    description: "Jurnal masthead, drop-cap məktub, foto esse",
+    tier: "premium",
+  },
+
+  /* ---- Bayram & Tədbir ---- */
+  "holiday-newyear": {
+    id: "holiday-newyear",
+    name: "Yeni İl",
+    description: "Şam ağacı, qızıl-yaşıl bəzək, qar notu",
+    tier: "free",
+  },
+  "holiday-novruz": {
+    id: "holiday-novruz",
+    name: "Novruz",
+    description: "Tonqal, səməni, yeddi S",
+    tier: "free",
+  },
+  "holiday-ramazan": {
+    id: "holiday-ramazan",
+    name: "Ramazan",
+    description: "Aypara və ulduz, arabesk, dua kartı",
+    tier: "free",
+  },
+  "holiday-missyou": {
+    id: "holiday-missyou",
+    name: "Səni Darıxdım",
+    description: "Lavanda, söhbət baloncuqları, səs notu",
+    tier: "free",
+  },
+  "holiday-team": {
+    id: "holiday-team",
+    name: "İş & Komanda",
+    description: "Korporativ gerb, nailiyyət, statistika",
+    tier: "free",
+  },
+
+  /* ---- Doğum & Ad Günü ---- */
+  "bd-balloons": {
+    id: "bd-balloons",
+    name: "Ad Günü Şarlar",
+    description: "Uçan şarlar, tort, arzu kağızı",
+    tier: "free",
+  },
+  "bd-announce": {
+    id: "bd-announce",
+    name: "Doğum Elanı",
+    description: "Krem-qızıl elan, körpə statistikası",
+    tier: "free",
+  },
+  "bd-jubilee": {
+    id: "bd-jubilee",
+    name: "Qızıl Yubiley",
+    description: "Qızıl medal, həyat mərhələləri",
+    tier: "premium",
+  },
+  "bd-neon": {
+    id: "bd-neon",
+    name: "Sürpriz Neon",
+    description: "Neon parıltı, kolaj, pleylist",
+    tier: "premium",
+  },
+  "bd-kids": {
+    id: "bd-kids",
+    name: "Uşaq Ad Günü",
+    description: "Cizgi formalar, böyük rəqəm, dəvət",
+    tier: "free",
+  },
+
+  /* ---- Körpə & Ailə ---- */
+  "baby-expecting": {
+    id: "baby-expecting",
+    name: "Gözləyirik",
+    description: "Leylek, doğum sayğacı, USG fotosu",
+    tier: "free",
+  },
+  "baby-gender": {
+    id: "baby-gender",
+    name: "Gender Reveal",
+    description: "Mavi/çəhrayı, hədiyyə qutusu, səsvermə",
+    tier: "free",
+  },
+  "baby-album": {
+    id: "baby-album",
+    name: "Körpə Albomu",
+    description: "Aylıq fotolar, böyümə qrafiki, ilklər",
+    tier: "free",
+  },
+  "baby-parents": {
+    id: "baby-parents",
+    name: "Ana & Ata",
+    description: "Təşəkkür məktubu, polaroidlər",
+    tier: "free",
+  },
+  "baby-tree": {
+    id: "baby-tree",
+    name: "Ailə Şəcərəsi",
+    description: "Gerb, üç nəsil ağacı, miras",
+    tier: "free",
+  },
+
+  /* ---- Toy & Nişan ---- */
+  "wed-savedate": {
+    id: "wed-savedate",
+    name: "Save the Date",
+    description: "Tarix vurğusu, zərif foto, sayğac",
+    tier: "free",
+  },
+  "wed-classic": {
+    id: "wed-classic",
+    name: "Klassik Dəvətnamə",
+    description: "Klassik dəvət, proqram, məkan",
+    tier: "free",
+  },
+  "wed-minimal": {
+    id: "wed-minimal",
+    name: "Modern Minimal",
+    description: "Minimal tipografiya, geniş boşluq",
+    tier: "free",
+  },
+  "wed-botanical": {
+    id: "wed-botanical",
+    name: "Botanika",
+    description: "Yarpaq çələngi, yumşaq yaşıl ton",
+    tier: "free",
+  },
+  "wed-royal": {
+    id: "wed-royal",
+    name: "Royal Mərmər",
+    description: "Mərmər, qızıl gerb, lüks",
+    tier: "premium",
+  },
+  "wed-engagement": {
+    id: "wed-engagement",
+    name: "Nişan",
+    description: "Üzük, çəhrayı zəriflik, sayğac",
+    tier: "free",
+  },
+  "wed-rsvp": {
+    id: "wed-rsvp",
+    name: "RSVP & Proqram",
+    description: "Proqram cədvəli, RSVP, məkan",
+    tier: "free",
+  },
+  "wed-lovestory": {
+    id: "wed-lovestory",
+    name: "Sevgi Hekayəsi",
+    description: "Tanışlıqdan toya zaman xətti",
     tier: "free",
   },
 };
