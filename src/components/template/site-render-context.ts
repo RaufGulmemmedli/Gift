@@ -7,6 +7,8 @@ export interface SiteRenderContext {
   layout: LayoutId;
   compact: boolean;
   editable: boolean;
+  /** Yalnız public görünüşdə true — dəvətnamə/pərdə açılışı üçün */
+  reveal: boolean;
   selectedSection: SiteSection | null;
   onSectionSelect?: (section: SiteSection) => void;
   days: number;

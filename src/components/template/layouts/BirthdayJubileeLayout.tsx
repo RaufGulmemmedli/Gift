@@ -263,7 +263,7 @@ export function BirthdayJubileeLayout({ ctx }: { ctx: SiteRenderContext }) {
                 marginTop: 20,
               }}
             >
-              {c.gallery.images.slice(0, 3).map((src, i) => (
+              {c.gallery.images.map((src, i) => (
                 <div
                   key={i}
                   onClick={(e) => {

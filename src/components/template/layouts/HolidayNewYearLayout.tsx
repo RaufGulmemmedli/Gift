@@ -288,7 +288,7 @@ export function HolidayNewYearLayout({ ctx }: { ctx: SiteRenderContext }) {
               marginTop: 16,
             }}
           >
-            {c.gallery.images.slice(0, 5).map((src, i) => (
+            {c.gallery.images.map((src, i) => (
               <div
                 key={i}
                 onClick={(e) => {

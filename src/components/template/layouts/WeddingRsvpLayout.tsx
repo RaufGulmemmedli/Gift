@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-rsvp-proqram palette (stone) */
@@ -32,6 +33,9 @@ export function WeddingRsvpLayout({ ctx }: { ctx: SiteRenderContext }) {
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal ctx={ctx} kicker="toyumuza xoş gəldiniz" label="Proqrama" />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 20px 50px" }}>
         {/* HERO */}
         <SectionWrap

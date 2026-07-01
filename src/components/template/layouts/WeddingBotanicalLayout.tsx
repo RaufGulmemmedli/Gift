@@ -2,6 +2,7 @@
 
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, pad, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-botanika palette (sage garden) */
@@ -61,6 +62,18 @@ export function WeddingBotanicalLayout({ ctx }: { ctx: SiteRenderContext }) {
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal
+          ctx={ctx}
+          kicker="təbiətlə bir sevgi"
+          label="Dəvətə"
+          silk1="#E6EDDD"
+          silk2="#CBD8B8"
+          accent="#6E8E5A"
+          accent2="#9FB884"
+          text="#3F5A34"
+        />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 20px 50px" }}>
         <div style={{ background: "rgba(251,252,247,.5)", border: `1px solid ${LINE}` }}>
           {/* COVER */}
@@ -299,7 +312,7 @@ export function WeddingBotanicalLayout({ ctx }: { ctx: SiteRenderContext }) {
               style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 27, color: INK }}
             />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 22 }}>
-              {c.gallery.images.slice(0, 4).map((src, i) => (
+              {c.gallery.images.map((src, i) => (
                 <div
                   key={i}
                   onClick={(e) => {

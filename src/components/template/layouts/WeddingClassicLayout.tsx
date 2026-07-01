@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, pad, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-klassik-devetname palette (dark gilt) */
@@ -47,6 +48,9 @@ export function WeddingClassicLayout({ ctx }: { ctx: SiteRenderContext }) {
 
   return (
     <div style={{ fontFamily: SANS, color: CREAM, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal ctx={ctx} kicker="sizi dəvət edirik" label="Dəvətnaməyə" />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 20px 50px" }}>
         <Gilt />
         <div style={{ border: `1px solid ${LINE}`, borderTop: "none" }}>
@@ -385,7 +389,7 @@ export function WeddingClassicLayout({ ctx }: { ctx: SiteRenderContext }) {
               />
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 20 }}>
-              {c.gallery.images.slice(0, 5).map((src, i) => (
+              {c.gallery.images.map((src, i) => (
                 <div
                   key={i}
                   onClick={(e) => {

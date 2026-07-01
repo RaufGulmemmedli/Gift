@@ -2,6 +2,7 @@
 
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, pad, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-save-the-date palette (from :root) */
@@ -26,11 +27,22 @@ function bigDate(startDate: string) {
 export function WeddingSaveDateLayout({ ctx }: { ctx: SiteRenderContext }) {
   const c = ctx.content;
   const compact = ctx.compact;
-  const photo = c.gallery.images[0];
   const dt = bigDate(c.couple.startDate);
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal
+          ctx={ctx}
+          kicker="qeyd et"
+          label="Save the Date"
+          silk1="#EDE7DC"
+          silk2="#DED4C2"
+          accent="#A8915F"
+          accent2="#C8B585"
+          text="#5A5142"
+        />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 24px 60px" }}>
         {/* HERO — big date */}
         <SectionWrap
@@ -130,38 +142,50 @@ export function WeddingSaveDateLayout({ ctx }: { ctx: SiteRenderContext }) {
           style={{ padding: "8px 4px 0" }}
         >
           <div
-            onClick={(e) => {
-              if (ctx.editable) {
-                e.stopPropagation();
-                ctx.triggerUpload("gallery-replace", 0);
-              }
-            }}
             style={{
-              aspectRatio: "4/5",
-              border: `1px dashed ${LINE2}`,
-              borderRadius: 6,
-              overflow: "hidden",
               display: "grid",
-              placeItems: "center",
-              background: "rgba(255,255,255,.4)",
-              color: MUTED,
-              fontSize: 12,
-              letterSpacing: 1,
-              textAlign: "center",
-              padding: 10,
-              cursor: ctx.editable ? "pointer" : "default",
+              gridTemplateColumns:
+                c.gallery.images.length > 1 ? "1fr 1fr" : "1fr",
+              gap: 10,
             }}
           >
-            {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={photo}
-                alt=""
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            ) : (
-              "＋ Ən sevdiyiniz fotonu əlavə edin"
-            )}
+            {(c.gallery.images.length ? c.gallery.images : [""]).map((photo, gi) => (
+              <div
+                key={gi}
+                onClick={(e) => {
+                  if (ctx.editable) {
+                    e.stopPropagation();
+                    ctx.triggerUpload("gallery-replace", gi);
+                  }
+                }}
+                style={{
+                  aspectRatio: "4/5",
+                  border: `1px dashed ${LINE2}`,
+                  borderRadius: 6,
+                  overflow: "hidden",
+                  display: "grid",
+                  placeItems: "center",
+                  background: "rgba(255,255,255,.4)",
+                  color: MUTED,
+                  fontSize: 12,
+                  letterSpacing: 1,
+                  textAlign: "center",
+                  padding: 10,
+                  cursor: ctx.editable ? "pointer" : "default",
+                }}
+              >
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={photo}
+                    alt=""
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : (
+                  "＋ Ən sevdiyiniz fotonu əlavə edin"
+                )}
+              </div>
+            ))}
           </div>
           <ET
             ctx={ctx}

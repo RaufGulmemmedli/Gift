@@ -56,7 +56,7 @@ const steps = [
 ];
 
 const features = [
-  { icon: "✶", bg: "linear-gradient(140deg,#fbd3df,#f3a8be)", color: "#9d1b3d", title: "Hazır şablonlar", desc: "Romantik, Minimal, Premium, Vintage, K-Drama və daha çox seçim." },
+  { icon: "✶", bg: "linear-gradient(140deg,#fbd3df,#f3a8be)", color: "#9d1b3d", title: "Hazır şablonlar", desc: "Romantik, Minimal, Lüks, Vintage, K-Drama və daha çox seçim." },
   { icon: "▷", bg: "linear-gradient(140deg,#cfdcf3,#a8bef3)", color: "#3a5bb0", title: "Foto & Video", desc: "Albom, slayd və video mesajlar əlavə edin." },
   { icon: "♪", bg: "linear-gradient(140deg,#f7e2c2,#eccb95)", color: "#9a6f1f", title: "Musiqi", desc: "Sevdiklərinizə xüsusi musiqi seçimi və avtomatik çalma." },
   { icon: "✉", bg: "linear-gradient(140deg,#fbd3df,#f3a8be)", color: "#9d1b3d", title: "Sevgi məktubu", desc: "Duyğularınızı sözlərlə ifadə edin, AI dəstəyi ilə (Premium)." },
@@ -115,7 +115,6 @@ export default function Home() {
         <div className="hidden md:flex" style={{ alignItems: "center", gap: 34, fontSize: 15, color: "#6f5b60" }}>
           <a href="#features" className="lg-link" style={{ textDecoration: "none", color: "inherit" }}>Xüsusiyyətlər</a>
           <a href="#templates" className="lg-link" style={{ textDecoration: "none", color: "inherit" }}>Şablonlar</a>
-          <a href="#pricing" className="lg-link" style={{ textDecoration: "none", color: "inherit" }}>Qiymətlər</a>
           <a href="#faq" className="lg-link" style={{ textDecoration: "none", color: "inherit" }}>Suallar</a>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -416,7 +415,6 @@ export default function Home() {
           <div style={{ display: "flex", gap: 26, fontSize: 14, color: "#8d767b" }}>
             <a href="#features" style={{ textDecoration: "none", color: "inherit" }}>Xüsusiyyətlər</a>
             <a href="#templates" style={{ textDecoration: "none", color: "inherit" }}>Şablonlar</a>
-            <a href="#pricing" style={{ textDecoration: "none", color: "inherit" }}>Qiymətlər</a>
             <a href="#faq" style={{ textDecoration: "none", color: "inherit" }}>Suallar</a>
           </div>
           <div style={{ fontSize: 13, color: "#a9979c" }}>© 2026 LoveGift.az — Sevgi ilə ♥</div>

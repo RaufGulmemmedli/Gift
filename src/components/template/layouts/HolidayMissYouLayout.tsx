@@ -40,7 +40,6 @@ const CHAT = [
 export function HolidayMissYouLayout({ ctx }: { ctx: SiteRenderContext }) {
   const c = ctx.content;
   const compact = ctx.compact;
-  const photo = c.gallery.images[0];
 
   return (
     <div style={{ fontFamily: SANS, color: CREAM, background: BG }}>
@@ -210,63 +209,73 @@ export function HolidayMissYouLayout({ ctx }: { ctx: SiteRenderContext }) {
           style={{ padding: "36px 4px", borderTop: `1px solid ${LINE}` }}
         >
           <Eyebrow>Kiçik bir xatirə</Eyebrow>
-          <div style={{ display: "flex", justifyContent: "center", marginTop: 6 }}>
-            <div
-              style={{
-                background: "#fff",
-                padding: "12px 12px 40px",
-                borderRadius: 6,
-                transform: "rotate(-3deg)",
-                boxShadow: "0 18px 40px -16px rgba(0,0,0,.7)",
-                maxWidth: 240,
-                width: "100%",
-              }}
-            >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 16,
+              marginTop: 6,
+            }}
+          >
+            {(c.gallery.images.length ? c.gallery.images : [""]).map((photo, gi) => (
               <div
-                onClick={(e) => {
-                  if (ctx.editable) {
-                    e.stopPropagation();
-                    ctx.triggerUpload("gallery-replace", 0);
-                  }
-                }}
+                key={gi}
                 style={{
-                  border: "1.5px dashed #c9b6e8",
-                  borderRadius: 4,
-                  minHeight: 200,
-                  display: "grid",
-                  placeItems: "center",
-                  color: "#a892e0",
-                  fontSize: 12,
-                  background: "#faf7ff",
-                  overflow: "hidden",
-                  cursor: ctx.editable ? "pointer" : "default",
+                  background: "#fff",
+                  padding: "12px 12px 28px",
+                  borderRadius: 6,
+                  transform: `rotate(${gi % 2 === 0 ? -3 : 3}deg)`,
+                  boxShadow: "0 18px 40px -16px rgba(0,0,0,.7)",
+                  width: 200,
                 }}
               >
-                {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={photo}
-                    alt=""
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                ) : (
-                  "＋ Foto əlavə et"
-                )}
+                <div
+                  onClick={(e) => {
+                    if (ctx.editable) {
+                      e.stopPropagation();
+                      ctx.triggerUpload("gallery-replace", gi);
+                    }
+                  }}
+                  style={{
+                    border: "1.5px dashed #c9b6e8",
+                    borderRadius: 4,
+                    minHeight: 180,
+                    display: "grid",
+                    placeItems: "center",
+                    color: "#a892e0",
+                    fontSize: 12,
+                    background: "#faf7ff",
+                    overflow: "hidden",
+                    cursor: ctx.editable ? "pointer" : "default",
+                  }}
+                >
+                  {photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photo}
+                      alt=""
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  ) : (
+                    "＋ Foto əlavə et"
+                  )}
+                </div>
               </div>
-              <ET
-                ctx={ctx}
-                field={["gallery", "title"]}
-                value={c.gallery.title}
-                style={{
-                  fontFamily: HAND,
-                  fontSize: 21,
-                  color: "#6a5a9a",
-                  textAlign: "center",
-                  marginTop: 10,
-                }}
-              />
-            </div>
+            ))}
           </div>
+          <ET
+            ctx={ctx}
+            field={["gallery", "title"]}
+            value={c.gallery.title}
+            style={{
+              fontFamily: HAND,
+              fontSize: 21,
+              color: "#6a5a9a",
+              textAlign: "center",
+              marginTop: 14,
+            }}
+          />
         </SectionWrap>
 
         {/* VOICE NOTE */}

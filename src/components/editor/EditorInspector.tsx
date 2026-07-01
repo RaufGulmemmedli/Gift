@@ -2,7 +2,6 @@
 
 import type { SiteContent, TimelineEvent } from "@/lib/site-content";
 import { readFileAsDataUrl } from "@/lib/site-content";
-import { LAYOUTS, type LayoutId } from "@/lib/layouts";
 import {
   THEMES,
   resolveColors,
@@ -49,6 +48,11 @@ export default function EditorInspector({
   const inputClass =
     "mt-1 w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm dark:border-rose-900/30 dark:bg-gray-700";
 
+  const fileInputClass =
+    "mt-1 block w-full cursor-pointer text-xs text-gray-500 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-gradient-to-r file:from-rose-500 file:to-rose-600 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white file:shadow-sm hover:file:from-rose-600 hover:file:to-rose-700";
+
+  const dateClass = `${inputClass} cursor-pointer accent-rose-600 [color-scheme:light] dark:[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:rounded [&::-webkit-calendar-picker-indicator]:opacity-70 hover:[&::-webkit-calendar-picker-indicator]:opacity-100`;
+
   const resolved = resolveColors(content.theme, content.colors);
 
   const setColor = (key: keyof CustomColors, value: string) => {
@@ -68,58 +72,8 @@ export default function EditorInspector({
     { key: "muted", label: "İkinci mətn" },
   ];
 
-  const premiumLayouts = (Object.keys(LAYOUTS) as LayoutId[]).filter(
-    (id) => LAYOUTS[id].tier === "premium"
-  );
-  const freeLayouts = (Object.keys(LAYOUTS) as LayoutId[]).filter(
-    (id) => LAYOUTS[id].tier === "free"
-  );
-
   return (
     <div className="space-y-5">
-      <div>
-        <h3 className="text-sm font-bold text-gray-900">📐 Dizayn layout</h3>
-        <p className="mt-1 text-[10px] text-gray-500">
-          Hər layout fərqli bölmə düzülüşü və üslub
-        </p>
-        <p className="mt-2 text-[10px] font-semibold text-amber-700">
-          Premium
-        </p>
-        <div className="mt-1 grid gap-1">
-          {premiumLayouts.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => patch({ layout: id })}
-              className={`rounded-lg border px-2 py-1.5 text-left text-xs ${
-                content.layout === id
-                  ? "border-amber-500 bg-amber-50 font-semibold"
-                  : "border-gray-200 hover:border-amber-300"
-              }`}
-            >
-              {LAYOUTS[id].name}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-[10px] font-semibold text-gray-600">Digər</p>
-        <div className="mt-1 grid grid-cols-2 gap-1">
-          {freeLayouts.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => patch({ layout: id })}
-              className={`rounded-lg border px-2 py-1.5 text-left text-[10px] ${
-                content.layout === id
-                  ? "border-rose-500 bg-rose-50 font-semibold"
-                  : "border-gray-200"
-              }`}
-            >
-              {LAYOUTS[id].name}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div>
         <h3 className="text-sm font-bold text-gray-900">🎨 Rəng palitrası</h3>
         <div className="mt-2 grid grid-cols-2 gap-1 max-h-28 overflow-y-auto">
@@ -205,7 +159,7 @@ export default function EditorInspector({
           <input
             type="file"
             accept="image/*"
-            className="text-xs"
+            className={fileInputClass}
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (f) patchNested("cover", { image: await readFileAsDataUrl(f) });
@@ -236,7 +190,7 @@ export default function EditorInspector({
           <label className="block text-xs text-gray-500">Tanışlıq tarixi</label>
           <input
             type="date"
-            className={inputClass}
+            className={dateClass}
             value={content.couple.startDate}
             onChange={(e) =>
               patchNested("couple", { startDate: e.target.value })
@@ -276,7 +230,7 @@ export default function EditorInspector({
             type="file"
             accept="image/*"
             multiple
-            className="text-xs"
+            className={fileInputClass}
             onChange={async (e) => {
               const files = [...(e.target.files || [])];
               const urls = await Promise.all(files.map(readFileAsDataUrl));
@@ -319,7 +273,7 @@ export default function EditorInspector({
           <input
             type="file"
             accept="video/*"
-            className="text-xs"
+            className={fileInputClass}
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (f) patchNested("video", { url: await readFileAsDataUrl(f) });

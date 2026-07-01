@@ -2,6 +2,7 @@
 
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, pad, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-sevgi-hekayesi palette (warm gold story) */
@@ -24,6 +25,18 @@ export function WeddingLoveStoryLayout({ ctx }: { ctx: SiteRenderContext }) {
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal
+          ctx={ctx}
+          kicker="hekayəmiz"
+          label="Başla"
+          silk1="#F6E7DE"
+          silk2="#EBD3C4"
+          accent="#C08A6A"
+          accent2="#E0B48C"
+          text="#7A4A38"
+        />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 20px 50px" }}>
         {/* HERO */}
         <SectionWrap

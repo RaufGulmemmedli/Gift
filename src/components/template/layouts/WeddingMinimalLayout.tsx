@@ -2,6 +2,7 @@
 
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, pad, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-modern-minimal palette */
@@ -21,6 +22,18 @@ export function WeddingMinimalLayout({ ctx }: { ctx: SiteRenderContext }) {
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal
+          ctx={ctx}
+          kicker="biz evlənirik"
+          label="Aç"
+          silk1="#ECECEC"
+          silk2="#D8D8D8"
+          accent="#8A8A8A"
+          accent2="#B4B4B4"
+          text="#444444"
+        />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 26px 60px" }}>
         {/* HERO */}
         <SectionWrap
@@ -177,7 +190,7 @@ export function WeddingMinimalLayout({ ctx }: { ctx: SiteRenderContext }) {
           style={{ padding: "48px 0 0" }}
         >
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            {c.gallery.images.slice(0, 5).map((src, i) => (
+            {c.gallery.images.map((src, i) => (
               <div
                 key={i}
                 onClick={(e) => {

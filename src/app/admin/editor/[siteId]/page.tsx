@@ -149,7 +149,7 @@ export default function EditorPage() {
               sağ panel sabit qalır
             </p>
           )}
-          <div className="mx-auto max-w-2xl overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/5">
+          <div className="mx-auto w-full max-w-md overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/5">
             <LoveSiteView
               content={content}
               editable={!previewMode}

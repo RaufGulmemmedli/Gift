@@ -310,7 +310,7 @@ export function PremiumJournalLayout({ ctx }: { ctx: SiteRenderContext }) {
         >
           <SecH left="Foto Esse" right="səh. 12" />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            {c.gallery.images.slice(0, 5).map((src, i) => (
+            {c.gallery.images.map((src, i) => (
               <div
                 key={i}
                 onClick={(e) => {

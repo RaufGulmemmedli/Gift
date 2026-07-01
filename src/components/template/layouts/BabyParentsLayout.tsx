@@ -236,17 +236,20 @@ export function BabyParentsLayout({ ctx }: { ctx: SiteRenderContext }) {
               marginTop: 22,
             }}
           >
-            {GAL_CAPS.map((cap, i) => {
+            {Array.from({
+              length: Math.max(GAL_CAPS.length, c.gallery.images.length),
+            }).map((_, i) => {
               const img = c.gallery.images[i];
+              const cap = GAL_CAPS[i % GAL_CAPS.length];
               return (
                 <div
-                  key={cap}
+                  key={i}
                   style={{
                     background: "#fff",
                     padding: "8px 8px 26px",
                     borderRadius: 4,
                     boxShadow: "0 10px 24px -10px rgba(0,0,0,.6)",
-                    transform: `rotate(${GAL_ROT[i]}deg)`,
+                    transform: `rotate(${GAL_ROT[i % GAL_ROT.length]}deg)`,
                   }}
                 >
                   <div

@@ -282,7 +282,7 @@ export function HolidayNovruzLayout({ ctx }: { ctx: SiteRenderContext }) {
               marginTop: 16,
             }}
           >
-            {c.gallery.images.slice(0, 4).map((src, i) => (
+            {c.gallery.images.map((src, i) => (
               <div
                 key={i}
                 onClick={(e) => {

@@ -2,6 +2,7 @@
 
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, pad, SERIF, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-royal-mermer palette (marble + gold foil) */
@@ -47,6 +48,9 @@ export function WeddingRoyalLayout({ ctx }: { ctx: SiteRenderContext }) {
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal ctx={ctx} kicker="sizi dəvət edirik" label="Mərasimə" />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 18px 50px" }}>
         <Gilt />
         <div
@@ -300,7 +304,7 @@ export function WeddingRoyalLayout({ ctx }: { ctx: SiteRenderContext }) {
               style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 28, letterSpacing: 0.3, ...FOIL }}
             />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 9, marginTop: 20 }}>
-              {c.gallery.images.slice(0, 6).map((src, i) => (
+              {c.gallery.images.map((src, i) => (
                 <div
                   key={i}
                   onClick={(e) => {

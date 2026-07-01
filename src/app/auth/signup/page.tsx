@@ -84,7 +84,7 @@ export default function SignupPage() {
               value={formData.name}
               onChange={handleChange}
               className="mt-1 w-full rounded-lg border border-rose-200 bg-white px-4 py-2 text-gray-900 placeholder-gray-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20 dark:border-rose-900/30 dark:bg-gray-700 dark:text-white"
-              placeholder="Rauf"
+              placeholder="Aysel"
               required
             />
           </div>

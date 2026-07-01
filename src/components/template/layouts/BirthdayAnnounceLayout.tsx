@@ -41,7 +41,6 @@ const STATS = [
 export function BirthdayAnnounceLayout({ ctx }: { ctx: SiteRenderContext }) {
   const c = ctx.content;
   const compact = ctx.compact;
-  const photo = c.gallery.images[0];
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
@@ -130,9 +129,12 @@ export function BirthdayAnnounceLayout({ ctx }: { ctx: SiteRenderContext }) {
             value={c.gallery.title}
             style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 28, color: INK }}
           />
+          {(c.gallery.images.length ? c.gallery.images : [""]).map((photo, gi) => (
           <div
+            key={gi}
             style={{
               margin: "20px auto 0",
+              maxWidth: 320,
               border: `1px solid ${LINE2}`,
               borderRadius: 6,
               padding: 12,
@@ -144,7 +146,7 @@ export function BirthdayAnnounceLayout({ ctx }: { ctx: SiteRenderContext }) {
               onClick={(e) => {
                 if (ctx.editable) {
                   e.stopPropagation();
-                  ctx.triggerUpload("gallery-replace", 0);
+                  ctx.triggerUpload("gallery-replace", gi);
                 }
               }}
               style={{
@@ -176,6 +178,7 @@ export function BirthdayAnnounceLayout({ ctx }: { ctx: SiteRenderContext }) {
               ilk günümüz ♥
             </div>
           </div>
+          ))}
         </SectionWrap>
 
         {/* BABY STATS */}

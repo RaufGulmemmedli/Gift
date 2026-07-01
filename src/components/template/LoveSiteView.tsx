@@ -25,6 +25,7 @@ interface LoveSiteViewProps {
   onSectionSelect?: (section: SiteSection) => void;
   onChange?: (content: SiteContent) => void;
   compact?: boolean;
+  reveal?: boolean;
 }
 
 export default function LoveSiteView({
@@ -34,6 +35,7 @@ export default function LoveSiteView({
   onSectionSelect,
   onChange,
   compact = false,
+  reveal = false,
 }: LoveSiteViewProps) {
   const [, setTick] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -114,6 +116,7 @@ export default function LoveSiteView({
     layout,
     compact,
     editable,
+    reveal,
     selectedSection,
     onSectionSelect,
     days,

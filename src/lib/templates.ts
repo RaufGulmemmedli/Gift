@@ -153,7 +153,7 @@ export const TEMPLATES: AppTemplate[] = [
   },
   {
     id: "premium-luxury",
-    name: "Premium Lüks",
+    name: "Lüks",
     category: "premium",
     group: "love",
     theme: "premium",
@@ -167,7 +167,7 @@ export const TEMPLATES: AppTemplate[] = [
   },
   {
     id: "premium-cinema",
-    name: "Premium Kino",
+    name: "Kino",
     category: "premium",
     group: "love",
     theme: "premium",
@@ -181,7 +181,7 @@ export const TEMPLATES: AppTemplate[] = [
   },
   {
     id: "premium-magazine",
-    name: "Premium Jurnal",
+    name: "Jurnal",
     category: "premium",
     group: "love",
     theme: "premium",
@@ -195,7 +195,7 @@ export const TEMPLATES: AppTemplate[] = [
   },
   {
     id: "premium-noir",
-    name: "Premium Noir",
+    name: "Noir",
     category: "premium",
     group: "love",
     theme: "dark",

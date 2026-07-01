@@ -33,7 +33,6 @@ const Leaf = () => (
 export function BabyExpectingLayout({ ctx }: { ctx: SiteRenderContext }) {
   const c = ctx.content;
   const compact = ctx.compact;
-  const photo = c.gallery.images[0];
 
   return (
     <div style={{ fontFamily: SANS, color: CREAM, background: BG }}>
@@ -263,7 +262,9 @@ export function BabyExpectingLayout({ ctx }: { ctx: SiteRenderContext }) {
             value={c.gallery.title}
             style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 27, color: CREAM2 }}
           />
+          {(c.gallery.images.length ? c.gallery.images : [""]).map((photo, gi) => (
           <div
+            key={gi}
             style={{
               margin: "22px auto 0",
               maxWidth: 300,
@@ -277,7 +278,7 @@ export function BabyExpectingLayout({ ctx }: { ctx: SiteRenderContext }) {
               onClick={(e) => {
                 if (ctx.editable) {
                   e.stopPropagation();
-                  ctx.triggerUpload("gallery-replace", 0);
+                  ctx.triggerUpload("gallery-replace", gi);
                 }
               }}
               style={{
@@ -325,6 +326,7 @@ export function BabyExpectingLayout({ ctx }: { ctx: SiteRenderContext }) {
               <span>Salam, dünya</span>
             </div>
           </div>
+          ))}
         </SectionWrap>
 
         {/* LETTER — note card */}

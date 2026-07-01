@@ -118,9 +118,9 @@ export default function ViewPage() {
   if (!content) return null;
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <div className="mx-auto max-w-2xl shadow-2xl">
-        <LoveSiteView content={content} editable={false} />
+    <div className="min-h-screen bg-gray-100 sm:py-6">
+      <div className="mx-auto w-full max-w-md overflow-hidden bg-white shadow-2xl sm:rounded-2xl">
+        <LoveSiteView content={content} editable={false} reveal />
       </div>
       {content.music.url && content.music.trackId !== "none" && (
         <audio

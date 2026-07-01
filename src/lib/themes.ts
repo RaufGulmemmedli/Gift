@@ -47,7 +47,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   },
   premium: {
     id: "premium",
-    name: "Premium",
+    name: "Qızıl",
     bg: "#0f0a08",
     fg: "#f5e6d3",
     muted: "#c4a574",

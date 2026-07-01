@@ -70,27 +70,27 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
   },
   "premium-luxury": {
     id: "premium-luxury",
-    name: "Premium Lüks",
+    name: "Lüks",
     description: "Qızıl çərçivələr, tünd fon, debli hiss",
-    tier: "premium",
+    tier: "free",
   },
   "premium-cinema": {
     id: "premium-cinema",
-    name: "Premium Kino",
+    name: "Kino",
     description: "Tam ekran örtük, kinematik keçidlər",
-    tier: "premium",
+    tier: "free",
   },
   "premium-magazine": {
     id: "premium-magazine",
-    name: "Premium Jurnal",
+    name: "Jurnal",
     description: "Redaksiya üslubu, asimmetrik qalereya",
-    tier: "premium",
+    tier: "free",
   },
   "premium-noir": {
     id: "premium-noir",
-    name: "Premium Noir",
+    name: "Noir",
     description: "Qara-ağ, kontrast, dramatik",
-    tier: "premium",
+    tier: "free",
   },
   "kdrama-dream": {
     id: "kdrama-dream",
@@ -132,7 +132,7 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     id: "dark-elegant",
     name: "Dark Elegant",
     description: "Qızıl çərçivə, monoqram, şüşə kartlar",
-    tier: "premium",
+    tier: "free",
   },
   "kdrama-cinematic": {
     id: "kdrama-cinematic",
@@ -150,7 +150,7 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     id: "premium-journal",
     name: "Sevgi Jurnalı",
     description: "Jurnal masthead, drop-cap məktub, foto esse",
-    tier: "premium",
+    tier: "free",
   },
 
   /* ---- Bayram & Tədbir ---- */
@@ -202,13 +202,13 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     id: "bd-jubilee",
     name: "Qızıl Yubiley",
     description: "Qızıl medal, həyat mərhələləri",
-    tier: "premium",
+    tier: "free",
   },
   "bd-neon": {
     id: "bd-neon",
     name: "Sürpriz Neon",
     description: "Neon parıltı, kolaj, pleylist",
-    tier: "premium",
+    tier: "free",
   },
   "bd-kids": {
     id: "bd-kids",
@@ -278,7 +278,7 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
     id: "wed-royal",
     name: "Royal Mərmər",
     description: "Mərmər, qızıl gerb, lüks",
-    tier: "premium",
+    tier: "free",
   },
   "wed-engagement": {
     id: "wed-engagement",

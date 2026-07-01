@@ -14,12 +14,6 @@ const PAPER = "#F6ECEF";
 const LINE = "rgba(232,166,190,.2)";
 const CARD = "rgba(255,255,255,.03)";
 
-const POL_POS = [
-  { left: 6, top: 0, rot: -6, z: 2 },
-  { right: 2, top: 84, rot: 5, z: 3 },
-  { left: 14, top: 236, rot: 4, z: 2 },
-  { right: 8, top: 330, rot: -7, z: 3 },
-];
 const POL_CAP = ["ilk gün", "o gülüş ♥", "səyahət", "biz"];
 
 export function PolaroidLayout({ ctx }: { ctx: SiteRenderContext }) {
@@ -144,82 +138,91 @@ export function PolaroidLayout({ ctx }: { ctx: SiteRenderContext }) {
               marginTop: 2,
             }}
           />
-          <div style={{ position: "relative", marginTop: 24, minHeight: 520 }}>
-            {POL_POS.map((p, i) => (
-              <div
-                key={i}
-                onClick={(e) => {
-                  if (ctx.editable) {
-                    e.stopPropagation();
-                    ctx.triggerUpload("gallery-replace", i);
-                  }
-                }}
-                style={{
-                  position: "absolute",
-                  left: p.left,
-                  right: p.right,
-                  top: p.top,
-                  transform: `rotate(${p.rot}deg)`,
-                  zIndex: p.z,
-                  background: PAPER,
-                  padding: "10px 10px 38px",
-                  borderRadius: 3,
-                  width: 160,
-                  boxShadow: "0 16px 32px -12px rgba(0,0,0,.7)",
-                  cursor: ctx.editable ? "pointer" : "default",
-                }}
-              >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 18,
+              marginTop: 28,
+            }}
+          >
+            {(c.gallery.images.length ? c.gallery.images : [""]).map((src, i) => {
+              const rot = [-6, 5, 4, -7, 3, -4, 6][i % 7];
+              const mt = i % 2 === 0 ? 0 : 16;
+              return (
                 <div
-                  style={{
-                    position: "absolute",
-                    top: -9,
-                    left: "50%",
-                    transform: "translateX(-50%) rotate(-5deg)",
-                    width: 58,
-                    height: 20,
-                    background: "rgba(232,166,190,.5)",
-                    border: "1px dashed rgba(140,80,110,.35)",
+                  key={i}
+                  onClick={(e) => {
+                    if (ctx.editable) {
+                      e.stopPropagation();
+                      ctx.triggerUpload("gallery-replace", i);
+                    }
                   }}
-                />
-                <div
                   style={{
-                    aspectRatio: "1",
-                    borderRadius: 2,
-                    overflow: "hidden",
-                    background: "#ece0e4",
-                    display: "grid",
-                    placeItems: "center",
-                    color: "#a07d8e",
-                    fontSize: 11,
+                    transform: `rotate(${rot}deg)`,
+                    marginTop: mt,
+                    background: PAPER,
+                    padding: "10px 10px 38px",
+                    borderRadius: 3,
+                    width: 150,
+                    position: "relative",
+                    boxShadow: "0 16px 32px -12px rgba(0,0,0,.7)",
+                    cursor: ctx.editable ? "pointer" : "default",
                   }}
                 >
-                  {c.gallery.images[i] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={c.gallery.images[i]}
-                      alt=""
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
-                  ) : (
-                    "＋ Foto"
-                  )}
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: -9,
+                      left: "50%",
+                      transform: "translateX(-50%) rotate(-5deg)",
+                      width: 58,
+                      height: 20,
+                      background: "rgba(232,166,190,.5)",
+                      border: "1px dashed rgba(140,80,110,.35)",
+                    }}
+                  />
+                  <div
+                    style={{
+                      aspectRatio: "1",
+                      borderRadius: 2,
+                      overflow: "hidden",
+                      background: "#ece0e4",
+                      display: "grid",
+                      placeItems: "center",
+                      color: "#a07d8e",
+                      fontSize: 11,
+                    }}
+                  >
+                    {src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={src}
+                        alt=""
+                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      />
+                    ) : (
+                      "＋ Foto"
+                    )}
+                  </div>
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: 9,
+                      textAlign: "center",
+                      fontFamily: HAND,
+                      fontSize: 18,
+                      color: "#6a4a57",
+                    }}
+                  >
+                    {POL_CAP[i % POL_CAP.length]}
+                  </div>
                 </div>
-                <div
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    right: 0,
-                    bottom: 9,
-                    textAlign: "center",
-                    fontFamily: HAND,
-                    fontSize: 18,
-                    color: "#6a4a57",
-                  }}
-                >
-                  {POL_CAP[i]}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </SectionWrap>
 

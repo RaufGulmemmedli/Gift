@@ -284,7 +284,7 @@ export function BirthdayKidsLayout({ ctx }: { ctx: SiteRenderContext }) {
             İlk təbəssümüm, ilk addımım — hamısı burada!
           </p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 18 }}>
-            {c.gallery.images.slice(0, 3).map((src, i) => (
+            {c.gallery.images.map((src, i) => (
               <div
                 key={i}
                 onClick={(e) => {

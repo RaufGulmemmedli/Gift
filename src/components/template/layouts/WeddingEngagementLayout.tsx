@@ -2,6 +2,7 @@
 
 import type { SiteRenderContext } from "@/components/template/site-render-context";
 import { SectionWrap } from "@/components/template/SectionWrap";
+import { WeddingReveal } from "@/components/template/layouts/WeddingReveal";
 import { ET, sel, pad, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
 /* toy-nisan palette (blush engagement) */
@@ -48,6 +49,18 @@ export function WeddingEngagementLayout({ ctx }: { ctx: SiteRenderContext }) {
 
   return (
     <div style={{ fontFamily: SANS, color: WINE, background: BG }}>
+      {ctx.reveal && (
+        <WeddingReveal
+          ctx={ctx}
+          kicker="nişanlandıq"
+          label="Aç"
+          silk1="#F8E3EC"
+          silk2="#EFC6D8"
+          accent="#C86B90"
+          accent2="#E39BB8"
+          text="#83415A"
+        />
+      )}
       <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 20px 50px" }}>
         <Gilt />
         <div style={{ border: `1px solid ${LINE}`, borderTop: "none", background: "rgba(255,251,249,.45)" }}>
@@ -262,7 +275,7 @@ export function WeddingEngagementLayout({ ctx }: { ctx: SiteRenderContext }) {
               style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 26, color: WINE }}
             />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 20 }}>
-              {c.gallery.images.slice(0, 5).map((src, i) => (
+              {c.gallery.images.map((src, i) => (
                 <div
                   key={i}
                   onClick={(e) => {

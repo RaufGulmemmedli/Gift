@@ -33,7 +33,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: "LoveGift.az - Sevdikləriniz üçün Rəqəmsal Hədiyyə",
   description:
-    "Sevdikləriniz üçün fərdiləşdirilmiş hədiyyə veb-səhifəsi yaradın. Foto, video, musiqi və xatirələri bir yerdə pRaufşın.",
+    "Sevdikləriniz üçün fərdiləşdirilmiş hədiyyə veb-səhifəsi yaradın. Foto, video, musiqi və xatirələri bir yerdə paylaşın.",
 };
 
 export default function RootLayout({

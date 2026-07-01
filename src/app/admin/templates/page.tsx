@@ -30,7 +30,7 @@ function TemplatesInner() {
     categoryTemplates[0]?.id || TEMPLATES[0].id
   );
   const [siteUsername, setSiteUsername] = useState("");
-  const [siteName, setSiteName] = useState("Rauf & Rauf");
+  const [siteName, setSiteName] = useState("Aysel & Tural");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -43,7 +43,7 @@ function TemplatesInner() {
 
   const previewContent: SiteContent = useMemo(() => {
     const id = selectedTemplate || categoryTemplates[0]?.id || "love-minimal-heart";
-    return createDefaultContent(id, siteName || "Rauf & Rauf");
+    return createDefaultContent(id, siteName || "Aysel & Tural");
   }, [selectedTemplate, siteName, categoryTemplates]);
 
   const handleCreateSite = async (e: React.FormEvent) => {
@@ -89,7 +89,6 @@ function TemplatesInner() {
   const renderCard = (template: (typeof TEMPLATES)[0]) => {
     const selected = selectedTemplate === template.id;
     const layoutMeta = LAYOUTS[template.layout];
-    const isPremium = layoutMeta?.tier === "premium";
     return (
       <button
         key={template.id}
@@ -111,11 +110,6 @@ function TemplatesInner() {
               />
             </div>
           </div>
-          {isPremium && (
-            <span className="absolute right-2 top-2 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
-              PREMIUM
-            </span>
-          )}
         </div>
         <div className="bg-white p-3">
           <p className="text-sm font-semibold text-gray-900">{template.name}</p>
@@ -193,7 +187,7 @@ function TemplatesInner() {
           <h2 className="mb-3 text-sm font-semibold text-gray-700">
             Canlı önizləmə
           </h2>
-          <div className="sticky top-4 overflow-hidden rounded-xl shadow-xl ring-1 ring-black/5">
+          <div className="sticky top-4 mx-auto w-full max-w-md overflow-hidden rounded-xl shadow-xl ring-1 ring-black/5">
             <div className="max-h-[calc(100vh-8rem)] overflow-y-auto">
               <LoveSiteView content={previewContent} editable={false} />
             </div>

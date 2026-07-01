@@ -55,7 +55,7 @@ const Rule = () => (
 export function MinimalHeartLayout({ ctx }: { ctx: SiteRenderContext }) {
   const c = ctx.content;
   const compact = ctx.compact;
-  const photo = c.gallery.images[0];
+  const photos = c.gallery.images;
 
   return (
     <div style={{ fontFamily: SANS, color: INK, background: BG }}>
@@ -135,37 +135,42 @@ export function MinimalHeartLayout({ ctx }: { ctx: SiteRenderContext }) {
           className="text-center"
           style={{ padding: "60px 0" }}
         >
-          <div
-            onClick={(e) => {
-              if (ctx.editable) {
-                e.stopPropagation();
-                ctx.triggerUpload("gallery-replace", 0);
-              }
-            }}
-            style={{
-              aspectRatio: "4/5",
-              border: `1px solid ${LINE}`,
-              borderRadius: 4,
-              overflow: "hidden",
-              background: "rgba(255,255,255,.4)",
-              display: "grid",
-              placeItems: "center",
-              color: SOFT,
-              fontSize: 12,
-              letterSpacing: 1,
-              cursor: ctx.editable ? "pointer" : "default",
-            }}
-          >
-            {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={photo}
-                alt=""
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            ) : (
-              "＋ Bir foto əlavə et"
-            )}
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            {(photos.length ? photos : [""]).map((src, i) => (
+              <div
+                key={i}
+                onClick={(e) => {
+                  if (ctx.editable) {
+                    e.stopPropagation();
+                    ctx.triggerUpload("gallery-replace", i);
+                  }
+                }}
+                style={{
+                  aspectRatio: "4/5",
+                  border: `1px solid ${LINE}`,
+                  borderRadius: 4,
+                  overflow: "hidden",
+                  background: "rgba(255,255,255,.4)",
+                  display: "grid",
+                  placeItems: "center",
+                  color: SOFT,
+                  fontSize: 12,
+                  letterSpacing: 1,
+                  cursor: ctx.editable ? "pointer" : "default",
+                }}
+              >
+                {src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={src}
+                    alt=""
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : (
+                  "＋ Bir foto əlavə et"
+                )}
+              </div>
+            ))}
           </div>
           <ET
             ctx={ctx}

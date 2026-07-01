@@ -1,6 +1,7 @@
 "use client";
 
 import type { SiteRenderContext } from "@/components/template/site-render-context";
+import type { TimelineEvent } from "@/lib/site-content";
 import { SectionWrap } from "@/components/template/SectionWrap";
 import { ET, sel, pad, SERIF, HAND, SANS } from "@/components/template/layouts/_shared";
 
@@ -38,6 +39,27 @@ export function DarkElegantLayout({ ctx }: { ctx: SiteRenderContext }) {
   const c = ctx.content;
   const compact = ctx.compact;
   const mono = `${c.couple.partnerA?.[0] || "A"} ${c.couple.partnerB?.[0] || "T"}`;
+
+  const cards: TimelineEvent[] =
+    c.timeline.events.length > 0
+      ? c.timeline.events
+      : CARDS.map((cd) => ({ date: cd.ic, title: cd.t, desc: cd.d }));
+
+  const setCard = (i: number, part: Partial<TimelineEvent>) => {
+    const events = cards.map((e, j) => (j === i ? { ...e, ...part } : e));
+    ctx.patchNested("timeline", { events });
+  };
+
+  const editableProps = (i: number, key: keyof TimelineEvent) =>
+    ctx.editable
+      ? {
+          contentEditable: true,
+          suppressContentEditableWarning: true,
+          onClick: (e: React.MouseEvent) => e.stopPropagation(),
+          onBlur: (e: React.FocusEvent<HTMLDivElement>) =>
+            setCard(i, { [key]: e.currentTarget.textContent || "" }),
+        }
+      : {};
 
   return (
     <div style={{ fontFamily: SANS, color: CREAM, background: BG }}>
@@ -154,24 +176,20 @@ export function DarkElegantLayout({ ctx }: { ctx: SiteRenderContext }) {
           </div>
         </SectionWrap>
 
-        {/* CARDS + QUOTE (letter) */}
+        {/* THREE CARDS — editable (stored in timeline) */}
         <SectionWrap
-          id="letter"
+          id="timeline"
           editable={ctx.editable}
-          selected={sel(ctx, "letter")}
+          selected={sel(ctx, "timeline")}
           onSelect={ctx.onSectionSelect}
-          label="Məktub"
+          label="Üç söz"
           className="text-center"
-          style={{ padding: "40px 4px" }}
+          style={{ padding: "40px 4px 12px" }}
         >
           <Eyebrow>Bizi tərif edən</Eyebrow>
-          <ET
-            ctx={ctx}
-            tag="h2"
-            field={["letter", "title"]}
-            value={c.letter.title}
-            style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 28, color: CREAM2 }}
-          />
+          <h2 style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 28, color: CREAM2 }}>
+            Üç söz
+          </h2>
           <div
             style={{
               display: "flex",
@@ -180,9 +198,9 @@ export function DarkElegantLayout({ ctx }: { ctx: SiteRenderContext }) {
               marginTop: 22,
             }}
           >
-            {CARDS.map((card) => (
+            {cards.map((card, i) => (
               <div
-                key={card.t}
+                key={i}
                 style={{
                   border: `1px solid ${LINE}`,
                   borderRadius: 16,
@@ -193,45 +211,76 @@ export function DarkElegantLayout({ ctx }: { ctx: SiteRenderContext }) {
                     "0 16px 36px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)",
                 }}
               >
-                <div style={{ fontSize: 22, color: GOLD }}>{card.ic}</div>
                 <div
+                  {...editableProps(i, "date")}
+                  style={{ fontSize: 22, color: GOLD, outline: "none" }}
+                >
+                  {card.date}
+                </div>
+                <div
+                  {...editableProps(i, "title")}
                   style={{
                     fontFamily: SERIF,
                     fontSize: 21,
                     color: CREAM2,
                     marginTop: 8,
+                    outline: "none",
                   }}
                 >
-                  {card.t}
+                  {card.title}
                 </div>
                 <div
+                  {...editableProps(i, "desc")}
                   style={{
                     fontSize: 13,
                     lineHeight: 1.7,
                     color: MUTED,
                     marginTop: 5,
+                    outline: "none",
                   }}
                 >
-                  {card.d}
+                  {card.desc}
                 </div>
               </div>
             ))}
           </div>
-          <div style={{ padding: "36px 18px 0" }}>
-            <ET
-              ctx={ctx}
-              tag="p"
-              field={["letter", "body"]}
-              value={c.letter.body}
-              style={{
-                fontFamily: SERIF,
-                fontStyle: "italic",
-                fontSize: 24,
-                lineHeight: 1.45,
-                color: CREAM2,
-              }}
-            />
-          </div>
+        </SectionWrap>
+
+        {/* QUOTE (letter) */}
+        <SectionWrap
+          id="letter"
+          editable={ctx.editable}
+          selected={sel(ctx, "letter")}
+          onSelect={ctx.onSectionSelect}
+          label="Məktub"
+          className="text-center"
+          style={{ padding: "28px 18px 12px" }}
+        >
+          <ET
+            ctx={ctx}
+            field={["letter", "title"]}
+            value={c.letter.title}
+            style={{
+              fontSize: 10.5,
+              letterSpacing: "4px",
+              textTransform: "uppercase",
+              color: GOLD2,
+              marginBottom: 14,
+            }}
+          />
+          <ET
+            ctx={ctx}
+            tag="p"
+            field={["letter", "body"]}
+            value={c.letter.body}
+            style={{
+              fontFamily: SERIF,
+              fontStyle: "italic",
+              fontSize: 24,
+              lineHeight: 1.45,
+              color: CREAM2,
+            }}
+          />
         </SectionWrap>
 
         {/* COUNTDOWN */}
@@ -329,7 +378,7 @@ export function DarkElegantLayout({ ctx }: { ctx: SiteRenderContext }) {
               marginTop: 22,
             }}
           >
-            {c.gallery.images.slice(0, 5).map((src, i) => (
+            {c.gallery.images.map((src, i) => (
               <div
                 key={i}
                 onClick={(e) => {

@@ -321,7 +321,7 @@ export function BirthdayNeonLayout({ ctx }: { ctx: SiteRenderContext }) {
             style={{ fontFamily: SANS, fontWeight: 600, fontSize: 26, color: "#fff", letterSpacing: "-.5px" }}
           />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 9, marginTop: 20 }}>
-            {c.gallery.images.slice(0, 5).map((src, i) => (
+            {c.gallery.images.map((src, i) => (
               <div
                 key={i}
                 onClick={(e) => {
